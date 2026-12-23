@@ -1,0 +1,32 @@
+{
+ "about": "What we would write with atlassian-python-api 5.0.9 and api_version=2, for the methods that need a change. Each line of code follows the function with the same name in repro/py/run.py, and data/results.json has how it ended. 'note' comes from reading the code of 5.0.9. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "write": {
+  "page_exists": "c.get_page_id(\"KEY\", \"Title\") is not None",
+  "create_page": "c.create_page(space_id=c.get_space_by_key(\"KEY\")[\"id\"], title=\"Title\", body=html)",
+  "update_or_create": "get_page_id, then update_page if there is an id, else create_page",
+  "append_page": "p = c.get_page_by_id(id, body_format=\"storage\")\nc.update_page(id, p[\"title\"], p[\"body\"][\"storage\"][\"value\"] + html)",
+  "remove_page": "c.delete_page(id)",
+  "get_page_child_by_type": "c.get_child_pages(id)",
+  "get_all_pages_from_space": "c.get_pages(space_id=c.get_space_by_key(\"KEY\")[\"id\"])",
+  "get_space": "c.get_space_by_key(\"KEY\")",
+  "get_attachments_from_content": "c.get_page_attachments(id)",
+  "set_page_label": "c.add_page_label(id, \"label\")",
+  "get_page_comments": "c.get_page_footer_comments(id)\nc.get_page_inline_comments(id)",
+  "add_comment": "c.create_page_footer_comment(id, html)",
+  "attach_content": "c.put(f\"rest/api/content/{id}/child/attachment\", headers={\"X-Atlassian-Token\": \"no-check\", \"Accept\": \"application/json\"}, files={\"file\": (name, data, mime)})",
+  "history": "c.get_page_versions(id)",
+  "get_draft_page_by_id": "c.get(f\"api/v2/pages/{id}\", params={\"get-draft\": \"true\"})",
+  "get_all_pages_by_label": "c.cql('type = page AND label = \"label\"')"
+ },
+ "note": {
+  "get_page_by_id": "Add body_format=\"storage\" if you need the body.",
+  "get_page_by_title": "Gives {\"results\": […]}, not the page itself.",
+  "get_page_space": "Gives the page. The space is in spaceId.",
+  "get_child_pages": "Can include folders and other types, so look at type.",
+  "get_page_child_by_type": "Can include folders and other types, so look at type.",
+  "update_page": "Same order: id, title, body.",
+  "set_page_label": "Stays on a v1 path that is still in Atlassian's description.",
+  "attach_content": "Stays on a v1 path that is still in Atlassian's description. The client has no method for it.",
+  "get_all_pages_by_label": "Gives search results. The page is in content."
+ }
+}
