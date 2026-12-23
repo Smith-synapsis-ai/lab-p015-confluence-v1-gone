@@ -285,7 +285,7 @@ They did not try the attachment upload. (The {link(MCP_NOTES, "release notes of 
 {pre(NODE_FIX)}
 <p class="soft">We read the code of confluence.js and did not run it. With plain <code>fetch</code>, use the addresses from the curl part.</p>
 <h2 id="mcp">If you use mcp-atlassian</h2>
-<p><strong>Upgrade to 0.24.11 or newer.</strong> It came out on 23 December 2026 at 14:05 UTC, and on Confluence Cloud it uses v2 for API tokens too ({link(MCP_NOTES, "release notes")}). In {link(data["results-mcp"]["run"], "our run")} against a fake Confluence Cloud, {old_fail} of {len(old_mcp)} Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11. <a href="{PROJECTS}#mcp">Which tools, and what to watch for</a>.</p>
+<p><strong>Upgrade to 0.24.11 or newer.</strong> It came out on 23 December 2026 at 14:05 UTC, and on Confluence Cloud it uses v2 for API tokens too ({link(MCP_NOTES, "release notes")}). In {link(data["results-mcp"]["run"], "our run")} against a fake Confluence Cloud, {old_fail} of {len(old_mcp)} calls to its Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11. <a href="{PROJECTS}#mcp">Which calls, and what to watch for</a>.</p>
 <h2 id="our-check">One real site, five requests</h2>
 <p>On 23 December 2026 we asked the {link(data["site-check"]["page"], "OpenMRS wiki")}, which anybody can read, for the same page through v1 and v2. We did not sign in.</p>
 <ul>{checks}</ul>
@@ -378,10 +378,10 @@ def mcp_part(data) -> str:
     ok = lambda r: sum(t["end"] == "works" for t in r.values())      # noqa: E731
     rows = [[code(name), pill(MCP_ENDS, old[name]["end"]), pill(MCP_ENDS, new[name]["end"])] for name in old]
     return f"""<h2 id="mcp">mcp-atlassian: before and after 0.24.11</h2>
-<p>If you use it with Confluence Cloud and an API token, upgrade to 0.24.11 or newer. We called {len(old)} of its Confluence tools against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results-mcp"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description.</p>
-{table("table-mcp", ["Tool", "0.24.10", "0.24.11"], rows)}
+<p>If you use it with Confluence Cloud and an API token, upgrade to 0.24.11 or newer. We made {len(old)} calls to {len({n.split(",")[0] for n in old})} of its Confluence tools against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results-mcp"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description.</p>
+{table("table-mcp", ["Call", "0.24.10", "0.24.11"], rows)}
 <ul>
-<li><strong>With an API token:</strong> {ok(old)} of {len(old)} tools gave no error with 0.24.10, and {ok(new)} of {len(new)} with 0.24.11.</li>
+<li><strong>With an API token:</strong> {ok(old)} of {len(old)} calls gave no error with 0.24.10, and {ok(new)} of {len(new)} with 0.24.11.</li>
 <li><strong>With <code>CONFLUENCE_SPACES_FILTER</code> set too:</strong> {ok(old_f)} of {len(old_f)} with 0.24.10, and {ok(new_f)} of {len(new_f)} with 0.24.11. With the old version, <code>get_page</code> said that the page “is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified”, although the reason was the 410.</li>
 <li><strong>Do not trust an empty answer from 0.24.10.</strong> After the 410, <code>get_comments</code> gave an empty list and no error. <code>get_page</code> with a title said that the page was not found. And <code>add_label</code> reported an error although the fake had accepted the label.</li>
 </ul>

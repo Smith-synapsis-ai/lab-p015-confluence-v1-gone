@@ -1,7 +1,7 @@
 name: repro-mcp
-# Calls 16 Confluence tools of the published mcp-atlassian package, before (0.24.10) and with (0.24.11) its fix, against a fake
+# Makes 16 calls to 15 Confluence tools of the published mcp-atlassian package, before (0.24.10) and with (0.24.11) its fix, against a fake
 # Confluence Cloud that answers 410 for each v1 path that is missing from Atlassian's own API description. Green means: each
-# tool ended as repro/mcp/expect.py says, also where that is an error. No Confluence site is contacted; no secrets, a
+# call ended as repro/mcp/expect.py says, also where that is an error. No Confluence site is contacted; no secrets, a
 # read-only token, made-up credentials.
 # Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
 on:

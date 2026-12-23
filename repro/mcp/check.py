@@ -21,7 +21,7 @@ v1 = sorted({q.rsplit(" ", 1)[0] for r in got["tools"].values() for q in r["requ
 counts = {}
 for end in seen.values():
     counts[end] = counts.get(end, 0) + 1
-print(got["package"], got["version"], got["setup"], len(seen), "tools:", counts)
+print(got["package"], got["version"], got["setup"], len(seen), "calls:", counts)
 print("v1 calls:", "; ".join(v1))
 print("\n".join(bad) or "as expected")
 sys.exit(bool(bad))

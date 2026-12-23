@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Call 16 Confluence tools of the published mcp-atlassian package against a fake Confluence Cloud, and write down how each ends.
+"""Make 16 calls to 15 Confluence tools of the published mcp-atlassian package against a fake Confluence Cloud, and write down how each ends.
 
     python repro/mcp/run.py SETUP OUT.json      SETUP: plain, or filter (with CONFLUENCE_SPACES_FILTER=DOC)
 

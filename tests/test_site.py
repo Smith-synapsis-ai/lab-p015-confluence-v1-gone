@@ -293,8 +293,9 @@ def test_mcp_atlassian_before_and_after_its_fix(site):
     assert old["get_comments"]["answer"] == "[]" and "not found" in old["get_page, by title"]["answer"] and old["add_label"]["requests"][0].endswith("/label 200")
     assert "is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified" in DATA["mcp"]["0.24.10", "filter"]["get_page"]["answer"]
     projects, home = shown(pages[b.PROJECTS]), shown(pages[""])
-    assert "3 of 16 tools gave no error with 0.24.10, and 16 of 16 with 0.24.11" in projects and "1 of 16 with 0.24.10, and 16 of 16 with 0.24.11" in projects
+    assert "We made 16 calls to 15 of its Confluence tools" in projects      # get_page is called in two ways
+    assert "3 of 16 calls gave no error with 0.24.10, and 16 of 16 with 0.24.11" in projects and "1 of 16 with 0.24.10, and 16 of 16 with 0.24.11" in projects
     assert "We did not run it with OAuth, with a scoped token or against a real site" in projects and "the maintainers did not test one" in projects
-    assert "13 of 16 Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11" in home and b.MCP_NOTES in pages[""]
+    assert "13 of 16 calls to its Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11" in home and b.MCP_NOTES in pages[""]
     for text in pages.values():
         assert f'<a href="{b.MCP_NOTES}">0.24.11</a>, 14:05 UTC' in text
