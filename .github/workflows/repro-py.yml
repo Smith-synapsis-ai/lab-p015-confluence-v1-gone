@@ -23,6 +23,8 @@ jobs:
           - {version: 4.0.7, setup: cloud}
           - {version: 5.0.9, setup: cloud}
           - {version: 5.0.9, setup: v2}
+          - {version: 5.0.10, setup: cloud}
+          - {version: 5.0.10, setup: v2}
     env:
       VERSION: ${{ matrix.case.version }}
       SETUP: ${{ matrix.case.setup }}

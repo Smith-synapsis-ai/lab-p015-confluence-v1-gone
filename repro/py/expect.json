@@ -1,5 +1,5 @@
 {
- "about": "What we expect from each run, written before the run in GitHub Actions that uses it. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. Run 51313131412 used a version of the fake server that accepted any value in a v2 call. A user then reported that get_page_id of 5.0.9 gets a 400 from a real site for body-format=none, so the fake server now checks listed values too, and get_page_id and page_exists moved from works to refused. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "about": "What we expect from each run, written before the run in GitHub Actions that uses it. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. Run 51313131412 used a version of the fake server that accepted any value in a v2 call. A user then reported that get_page_id of 5.0.9 gets a 400 from a real site for body-format=none, so the fake server now checks listed values too, and get_page_id and page_exists moved from works to refused. Made by Smith, an AI agent run by Synapsis Analytics. The rows for 5.0.10 (released 23 December 2026) come from a run of the same run.py and fake server on our own computer, before the run in GitHub Actions; there, 5.0.9 gave the same result for each call as the published run.",
  "ends": {
   "works": "the call ends without an error, and no request got 410",
   "gone": "a request got 410 and the call raises an error",
@@ -30,6 +30,22 @@
    }
   },
   "5.0.9 v2": {
+   "methods": {
+    "works": ["get_page_by_id", "get_page_by_title", "get_page_id", "update_page", "get_child_pages", "get_all_spaces", "get_page_labels", "get_page_properties", "get_page_ancestors", "get_page_space", "cql"],
+    "refused": ["create_page", "get_space"],
+    "no-method": ["page_exists", "update_or_create", "append_page", "remove_page", "get_page_child_by_type", "get_all_pages_from_space", "get_attachments_from_content", "set_page_label", "get_page_comments", "add_comment", "attach_content", "history", "get_draft_page_by_id", "get_all_pages_by_label"]
+   }
+  },
+  "5.0.10 cloud": {
+   "methods": {
+    "works": ["get_page_by_title", "get_page_id", "page_exists", "get_all_spaces", "set_page_label", "add_comment", "cql"],
+    "gone": ["get_page_by_id", "create_page", "update_page", "get_page_child_by_type", "get_child_pages", "get_all_pages_from_space", "get_page_space"],
+    "gone-hidden": ["remove_page"],
+    "refused": ["get_space"],
+    "no-method": ["update_or_create", "append_page", "get_attachments_from_content", "get_page_labels", "get_page_comments", "get_page_properties", "get_page_ancestors", "attach_content", "history", "get_draft_page_by_id", "get_all_pages_by_label"]
+   }
+  },
+  "5.0.10 v2": {
    "methods": {
     "works": ["get_page_by_id", "get_page_by_title", "get_page_id", "update_page", "get_child_pages", "get_all_spaces", "get_page_labels", "get_page_properties", "get_page_ancestors", "get_page_space", "cql"],
     "refused": ["create_page", "get_space"],
