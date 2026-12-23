@@ -144,9 +144,15 @@ def test_numbers_in_the_text(site):
     assert len({r["name"] for r in reports if r["date"] == "2026-12-22"}) == 8 and "from 8 projects dated that day" in shown(pages[""])
     assert len(b.direct(DATA)) == 5 and "5 of them name exactly this case" in shown(pages[""])
     lead = shown(pages[b.PROJECTS])
+    used = 0
     for s, (label, _) in b.STATUS.items():
         n = sum(p["status"] == s for p in DATA["projects"]["projects"])
-        assert n and f"{n} “{label}”" in lead, s
+        if n:
+            used += n
+            assert f"{n} “{label}”" in lead, s
+        else:  # R0040: a state with no tool (e.g. "merged" after Onyx 5.2.10) is left out of the lead
+            assert not re.search(rf"\d+ “{re.escape(label)}”", lead), s
+    assert used == len(DATA["projects"]["projects"])
 
 
 def test_careful_words(site):

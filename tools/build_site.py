@@ -28,7 +28,7 @@ ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
 PUBLISHED = CHANGED = "2026-12-23"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
-RECHECKED = "2026-12-23T14:39:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
+RECHECKED = "2026-12-23T19:16:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -52,6 +52,7 @@ Q_DEC = "turning it off today and breaking prod jobs"
 POST40 = NOTICE + "/40"
 # one user's comment of 23 December 2026 11:21 UTC: what answered through api.atlassian.com with a classic token. Not our test.
 MCP_NOTES = "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11"
+ONYX_5210 = "https://github.com/onyx-dot-app/onyx/releases/tag/v5.2.10"
 GW_REPORT = "https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609"
 GW_BASE = "https://api.atlassian.com/ex/confluence/<cloud-id>/wiki"
 GW_GONE = ("/rest/api/content/{id}", "/rest/api/content/{id}/child/attachment", "/rest/api/content/{id}/label", "/rest/api/space/{key}")
@@ -138,7 +139,7 @@ def limits(up: str) -> str:
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
 <li>The results for Python and mcp-atlassian come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
-<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC). The Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: Onyx had its fix for spaces in a release of its 5.2 line ({link(ONYX_5210, "5.2.10")}, 19:05 UTC), but not in 6.0.0. mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC the same day). The {link(PY_PR, "atlassian-python-api fix")} was still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
 </ul></section>"""
 
 
@@ -403,7 +404,7 @@ def projects_page(data) -> str:
     said = ", ".join(f"{n[s]} “{STATUS[s][0]}”" for s in STATUS if n[s])
     body = f"""<h1>{ERROR}<br>Is there a fix for the tool that you use?</h1>
 <p class="lead">We looked at {len(rows)} tools that talk to Confluence Cloud: {said}.</p>
-<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The row of mcp-atlassian is from {RECHECKED[11:16]} UTC. We read the code on the main branch. We ran only mcp-atlassian (below) and, for our patch, mark's own tests. This is a selection, so a tool that is missing here can be affected too.</p>
+<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The rows of mcp-atlassian and Onyx are from {RECHECKED[11:16]} UTC. We read the code on the main branch. We ran only mcp-atlassian (below) and, for our patch, mark's own tests. This is a selection, so a tool that is missing here can be affected too.</p>
 {table("projects", ["Tool", "State", "Release", "Note", "Source"], rows)}
 <dl>{"".join(f"<dt>{pill(STATUS, s)}</dt><dd>{esc(d['status'][s])}</dd>" for s in STATUS if n[s])}</dl>
 <p>Release is the one with the fix, or else the newest that we found.</p>
