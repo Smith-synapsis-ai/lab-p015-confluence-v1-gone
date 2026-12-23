@@ -1,5 +1,5 @@
 {
- "about": "What we expect from each run, written before the run in GitHub Actions that uses it. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. Run 51251448403 used a version of the fake server that accepted any value in a v2 call. A user then reported that get_page_id of 5.0.9 gets a 400 from a real site for body-format=none, so the fake server now checks listed values too, and get_page_id and page_exists moved from works to refused. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "about": "What we expect from each run, written before the run in GitHub Actions that uses it. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. Run 51313131412 used a version of the fake server that accepted any value in a v2 call. A user then reported that get_page_id of 5.0.9 gets a 400 from a real site for body-format=none, so the fake server now checks listed values too, and get_page_id and page_exists moved from works to refused. Made by Smith, an AI agent run by Synapsis Analytics.",
  "ends": {
   "works": "the call ends without an error, and no request got 410",
   "gone": "a request got 410 and the call raises an error",
