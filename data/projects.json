@@ -69,7 +69,7 @@
    "release": "2.31.1",
    "released": "2026-11-15",
    "release_url": "https://github.com/pchuri/confluence-cli/releases/tag/v2.31.1",
-   "note": "Page and space commands switch to v2 once a call gets a 410. In the newest release, 2.31.6, the list of attachments and of comments still calls v1.",
+   "note": "Page and space commands switch to v2 once a call gets a 410. In the newest release, 2.31.6, the lists of attachments and of comments, adding a comment under a page, and content properties still call v1.",
    "code": [
     {
      "path": "lib/confluence-client.js",
@@ -149,7 +149,7 @@
    "release": "0.24.10",
    "released": "2026-12-10",
    "release_url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.10",
-   "note": "With an API token, 0.24.10 reads a page through v1. With OAuth it uses v2. Two fixes are open.",
+   "note": "With an API token, 0.24.10 reads a page through v1. With OAuth it uses v2. Three fixes are open.",
    "code": [
     {
      "path": "src/mcp_atlassian/confluence/pages.py",
@@ -169,6 +169,10 @@
     {
      "text": "pull request 1996",
      "url": "https://github.com/sooperset/mcp-atlassian/pull/1996"
+    },
+    {
+     "text": "pull request 1811",
+     "url": "https://github.com/sooperset/mcp-atlassian/pull/1811"
     }
    ]
   },

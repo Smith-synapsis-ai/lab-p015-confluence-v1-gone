@@ -204,7 +204,7 @@ const confluence = createV2Client({
   host: 'https://YOUR-SITE.atlassian.net',
   auth: { type: 'basic', email: 'you@example.com', apiToken: process.env.API_TOKEN },
 });
-const page = await confluence.page.getPageById({ id: 'PAGE_ID', bodyFormat: 'storage' });"""
+const page = await confluence.page.getPageById({ id: 123456789, bodyFormat: 'storage' });      // the page id, as a number"""
 
 
 def counts(run) -> dict[str, int]:
@@ -213,29 +213,31 @@ def counts(run) -> dict[str, int]:
 
 def home_page(data) -> str:
     title = f"{ERROR} Confluence Cloud 410: what happened and how to fix it"
-    desc = "Confluence Cloud answers 410 with this text when a script calls an old v1 REST endpoint. Since 22 December 2026 this also hits plain API tokens. Which calls are gone, and the fix for curl, Python and Node."
+    desc = "Confluence Cloud answers 410 with this text when a script calls an old v1 REST endpoint that is switched off for its site. Since 22 December 2026 people report it for plain API tokens too. Which calls are affected, and the fix for curl, Python and Node."
     seven = {r["name"] for r in data["endpoints"]["reports"].values() if r["date"] == "2026-12-22"}
     near = direct(data)
     new = counts(data["runs"]["5.0.9", "cloud"])
+    v2 = counts(data["runs"]["5.0.9", "v2"])
+    methods = len(data["runs"]["5.0.9", "v2"]["methods"])
     checks = "".join(f'<li>{r["at"][11:19]} UTC, {code(r["request"])}: <strong>{r["status"]}</strong></li>' for r in data["site-check"]["requests"])
     body = f"""<h1>{ERROR}</h1>
 <p class="lead">Your script calls an old Confluence Cloud address, <code>/wiki/rest/api/…</code>, that Atlassian has switched off. Your token is probably fine. Call the new address, <code>/wiki/api/v2/…</code>, instead.</p>
 <pre class="msg"><code>HTTP 410
 {{"statusCode":410,"data":{{"authorized":true,"valid":true,"errors":[],"successful":true}},
  "message":"{FULL}"}}</code></pre>
-<p><strong>In a hurry?</strong> <a href="#curl">curl</a> · <a href="{PYTHON}">Python</a> · <a href="#node">Node</a> · <a href="{ENDPOINTS}">each old call and its new one</a> · <a href="{PROJECTS}">is there a fix for the tool I use?</a></p>
+<p><strong>In a hurry?</strong> <a href="#curl">curl</a> · <a href="{PYTHON}">Python</a> · <a href="#node">Node</a> · <a href="{ENDPOINTS}">{len(data["endpoints"]["rows"])} old calls and their new ones</a> · <a href="{PROJECTS}">is there a fix for the tool I use?</a></p>
 <p class="note"><strong>Before you retry a write:</strong> one user reports that an update went through although their tool showed this error, so a second try would write twice ({link(data["endpoints"]["reports"]["mcp1990"]["url"], "mcp-atlassian 1990")}). Look at the page history first.</p>
 <p class="soft">{AGENT}</p>
 <h2 id="what">What happened</h2>
 <ul>
 <li><strong>22 December 2026:</strong> scripts with a plain API token on <code>https://YOUR-SITE.atlassian.net</code> started to fail. We read reports from {len(seven)} projects dated that day. {len(near)} of them name exactly this case: {", ".join(link(r["url"], r["name"]) for r in near)}. Two say that it still worked on 21 December.</li>
 <li><strong>Before that:</strong> the same text came up on other routes. An {link(data["endpoints"]["reports"]["mcp1598"]["url"], "August 2026 report")} saw it for OAuth calls through <code>api.atlassian.com</code>, and says that API tokens are not affected. That part is now out of date. A {link(FORGE, "Forge app")} got it in November 2025, and {link(ROBOHELP, "Adobe RoboHelp")} in September 2025.</li>
-<li><strong>What Atlassian said:</strong> in November 2024, “{Q_NOV}” In March 2025 it wrote that they “{Q_MAR}” ({link(NOTICE, "notice and later posts")}).</li>
+<li><strong>What Atlassian said:</strong> in November 2024, “{Q_NOV}” In March 2025 it wrote that they “{Q_MAR}”. On 1 April 2025 it moved the date for the children and descendants calls to 30 September 2025 ({link(NOTICE, "notice and later posts")}).</li>
 <li><strong>What Atlassian did not say:</strong> we found nothing about this December switch-off in its {link(CHANGELOG, "changelog")} on {day(CHECKED)}. The entry of 15 December 2026 is about other calls (content restrictions, which end on 15 June 2027).</li>
 </ul>
-<p>So it looks like a switch-off in steps: first the calls through <code>api.atlassian.com</code>, then the site addresses. That is our reading of dated reports, not something that Atlassian has published.</p>
+<p>So it looks like a switch-off in steps: first many calls through <code>api.atlassian.com</code>, then calls to the site addresses. One report does not fit: on 22 December, scoped API tokens, which onyx sends through <code>api.atlassian.com</code>, still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). That is our reading of dated reports, not something that Atlassian has published.</p>
 <h2 id="affected">Are you affected?</h2>
-<p>Ask your own site. 410 means the old calls are off for you, 200 means that this one still works today:</p>
+<p>Ask your own site. 410 means that this old call is off for you, and others can be off too. 200 means that this one still works today. With 401, 403 or 404, check the token, your access and the space key first:</p>
 {pre(CURL_TEST)}
 <ul>
 <li><strong>Not each site and not each sign-in is the same.</strong> One project saw on 22 December that scoped API tokens still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). A public site still answered v1 when we asked it <a href="#our-check">without signing in</a>. We would move anyway.</li>
@@ -252,7 +254,7 @@ def home_page(data) -> str:
 </ul>
 <p>API tokens: one reporter used the same user name and token for v2 and got 200 ({link(data["endpoints"]["reports"]["cme383"]["url"], "report")}). OAuth: v2 needs new scopes, such as <code>read:page:confluence</code>, <code>write:page:confluence</code> and <code>read:space:confluence</code>. With the old scopes, people got 401 “scope does not match” ({link(data["endpoints"]["reports"]["cli296"]["url"], "report")}).</p>
 <h2 id="python">Fix it in Python</h2>
-<p>With <code>atlassian-python-api</code>, an upgrade alone is not enough. In our simulation, version 5.0.9 still ended with a 410 error in {new["gone"]} of 27 common methods. Upgrade <em>and</em> set <code>api_version=2</code>, then replace the methods that no longer exist:</p>
+<p>With <code>atlassian-python-api</code>, an upgrade alone is not enough. In our simulation, version 5.0.9 still ended with a 410 error in {new["gone"]} of 27 common methods. Upgrade <em>and</em> set <code>api_version=2</code>, then change the calls that still fail: {v2["no-method"]} of the {methods} methods no longer exist, and {v2["refused"]} want the id of the space, not its key:</p>
 {pre(PY_CLIENT)}
 <p><a href="{PYTHON}">All 27 methods: what fails and what to write</a>.</p>
 <h2 id="node">Fix it in Node</h2>
@@ -264,7 +266,7 @@ def home_page(data) -> str:
 <ul>{checks}</ul>
 <p>So v1 was not off for this site and this kind of call. The 400 is what you get for a space key where v2 wants the id: “Provided value {{docs}} for 'id' is not the correct type. Expected type is long.” The v2 page came with an empty body, because we did not ask for <code>body-format</code>. {link(f"{REPO}/blob/main/data/site-check.json", "The answers")}.</p>
 <h2 id="visits">How we count visits</h2>
-<p>Each page loads one tiny stylesheet from jsDelivr, a public file server, so that the lab can count visits. The file changes nothing on the page. jsDelivr publishes only the number of downloads per file, and the lab sees no details about visitors.</p>"""
+<p>Each page loads one tiny stylesheet from jsDelivr, a public file server, so that the lab can count visits. The file changes nothing on the page. jsDelivr publishes how often a file was downloaded and how much data that was. The lab sees no details about visitors.</p>"""
     return page("", "home", title, desc, body)
 
 
@@ -281,22 +283,23 @@ def report_links(data, keys: list[str], up: str) -> str:
 
 def endpoints_page(data) -> str:
     title = f"{ERROR} Old Confluence v1 calls and their v2 replacements"
-    desc = "For each old Confluence Cloud v1 call: the v2 call that replaces it, who reported a 410 for it, who saw it still working, and whether it is still in Atlassian's own API description."
     rows = data["endpoints"]["rows"]
+    desc = f"For {len(rows)} old Confluence Cloud v1 calls: the v2 call that replaces it, who reported a 410 for it, who saw it still working, and whether it is still in Atlassian's own API description."
     yes = {True: "Yes", False: "No"}
     body_rows = [[code(r["old"]), "<br>".join(code(n) for n in r["new"]), esc(r["note"]), report_links(data, r["gone"], "../") if r["gone"] else "No report found", report_links(data, r["works"], "../") if r["works"] else "–",
                   link(V1_SPEC, yes[listed(data, "v1", r["method"], r["path"])])] for r in rows]
     stay = [[code(r["old"]), esc(r["note"]), report_links(data, r["works"], "../"), link(V1_SPEC, yes[listed(data, "v1", r["method"], r["path"])])] for r in data["endpoints"]["stay"]]
     gone = sum(not listed(data, "v1", r["method"], r["path"]) for r in rows)
     both = sum(bool(r["gone"] and r["works"]) for r in rows)
+    ours = sum(bool(r["gone"]) and r["works"] == ["openmrs"] for r in rows)      # the answer side is our own check, nothing else
     body = f"""<h1>{ERROR}<br>Which v1 call became which v2 call</h1>
 <p class="lead">Find your old call on the left. {"All" if gone == len(rows) else gone} {len(rows)} calls in this table are missing from Atlassian's {link(V1_SPEC, "v1 API description")}, read on {day(CHECKED)}.</p>
 <p>Old calls start with <code>https://YOUR-SITE.atlassian.net/wiki/rest/api</code>, new ones with <code>https://YOUR-SITE.atlassian.net/wiki/api/v2</code>. The new calls are from Atlassian's {link(V2_SPEC, "v2 API description")}; {link(V2_DOCS, "its readable version")}.</p>
-<p><strong>The reports do not agree.</strong> For {both} calls, some people got 410 and others an answer. Sites, sign-ins and dates differ, so we show both sides.</p>
+<p><strong>The reports do not agree.</strong> For {both} calls we found both a 410 and an answer. For {ours} of these, the answer is our own check of one public site. Sites, sign-ins and dates differ, so we show both sides.</p>
 {table("calls", ["Old call (v1)", "New call (v2)", "What to know", "Reported 410 by", "Reported still working by", "In Atlassian's v1 list?"], body_rows)}
 <p>v2 lists come in pages. Call the relative address in <code>_links.next</code> until there is none.</p>
 <h2 id="stay">Calls that stay on v1</h2>
-<p>These are still in Atlassian's v1 description. We would leave them where they are:</p>
+<p>These are still in Atlassian's v1 description. We would leave them where they are for now. The last one has an end date:</p>
 {table("staying", ["Call (v1)", "What to know", "Reported still working by", "In Atlassian's v1 list?"], stay)}
 <p>Something else? Search for your path in the {link(V1_SPEC, "v1 description")}. If it is not there, look for it in v2. The lists that we used are in {link(f"{REPO}/blob/main/repro/py/paths.json", "paths.json")}.</p>"""
     return page(ENDPOINTS, "endpoints", title, desc, body, wide=True)
@@ -318,7 +321,7 @@ def python_page(data) -> str:
     refused = [n for n, m in runs["5.0.9", "cloud"]["methods"].items() if m["end"] == "refused"]
     body = f"""<h1>{ERROR}<br>atlassian-python-api: what fails and what to write</h1>
 <pre class="msg"><code>requests.exceptions.HTTPError: {FULL}</code></pre>
-<p class="lead">Upgrade to 5.0.9 <em>and</em> create the client with <code>api_version=2</code>. Then replace the methods that no longer exist.</p>
+<p class="lead">Upgrade to 5.0.9 <em>and</em> create the client with <code>api_version=2</code>. Then change the calls that still fail: {v2["no-method"]} of the {len(rows)} methods below no longer exist, and {v2["refused"]} want the id of the space, not its key.</p>
 {pre(PY_CLIENT)}
 <p>We called 27 common methods against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description. What came out:</p>
 <ul>

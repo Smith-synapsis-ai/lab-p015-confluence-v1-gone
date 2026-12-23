@@ -27,6 +27,6 @@
   "update_page": "Same order: id, title, body.",
   "set_page_label": "Stays on a v1 path that is still in Atlassian's description.",
   "attach_content": "Stays on a v1 path that is still in Atlassian's description. The client has no method for it.",
-  "get_all_pages_by_label": "Gives search results. The page is in content."
+  "get_all_pages_by_label": "Gives search results, 25 at a time. The page is in content. For more than 25, 5.0.9 also has c.cql_all(…), which we did not run."
  }
 }

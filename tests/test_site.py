@@ -141,8 +141,8 @@ def test_numbers_in_the_text(site):
     assert (v2["works"], v2["no-method"], v2["refused"]) == (11, 14, 2) and v2["gone"] == v2["gone-hidden"] == 0
     assert "in 8 of 27 common methods" in shown(pages[""])
     reports = DATA["endpoints"]["reports"].values()
-    assert len({r["name"] for r in reports if r["date"] == "2026-12-22"}) == 7 and "from 7 projects dated that day" in shown(pages[""])
-    assert len(b.direct(DATA)) == 4
+    assert len({r["name"] for r in reports if r["date"] == "2026-12-22"}) == 8 and "from 8 projects dated that day" in shown(pages[""])
+    assert len(b.direct(DATA)) == 5 and "5 of them name exactly this case" in shown(pages[""])
     lead = shown(pages[b.PROJECTS])
     for s, (label, _) in b.STATUS.items():
         n = sum(p["status"] == s for p in DATA["projects"]["projects"])
@@ -174,6 +174,48 @@ def test_the_five_requests(site):
     for r in check:
         assert f"{r['at'][11:19]} UTC, <code>{b.esc(r['request'])}</code>: <strong>{r['status']}</strong>" in pages[""]
     assert "Provided value {docs} for 'id' is not the correct type. Expected type is long." in shown(pages[""]) and "Expected type is long." in check[3]["starts"]
+
+
+def test_home_says_no_more_than_the_sources(site):
+    """Phrase fixes from the blind check of 23 December 2026, on the home page."""
+    pages, _ = site
+    home = shown(pages[""])
+    desc = html.unescape(re.search('<meta name="description" content="(.*?)">', pages[""])[1])
+    assert "Which calls are affected" in desc and "that is switched off for its site" in desc and "Which calls are gone" not in pages[""]
+    assert "On 1 April 2025 it moved the date for the children and descendants calls to 30 September 2025" in home
+    assert "first many calls through api.atlassian.com" in home and "One report does not fit" in home
+    assert "410 means that this old call is off for you, and others can be off too" in home and "the old calls are off for you" not in home
+    assert "With 401, 403 or 404, check the token, your access and the space key first" in home
+    assert "14 of the 27 methods no longer exist, and 2 want the id of the space" in home
+    assert "13 old calls and their new ones" in home and "each old call" not in home
+    assert "how often a file was downloaded and how much data that was" in home and "only the number of downloads" not in home
+
+
+def test_the_node_example_uses_a_numeric_id(site):
+    pages, _ = site
+    code = html.unescape(pages[""])
+    assert "getPageById({ id: 123456789, bodyFormat: 'storage' })" in code and "getPageById({ id: 'PAGE_ID'" not in code
+
+
+def test_both_sides_of_the_call_table(site):
+    pages, _ = site
+    t = shown(pages[b.ENDPOINTS])
+    assert "For 8 calls we found both a 410 and an answer. For 2 of these, the answer is our own check of one public site" in t
+    assert "For 13 old Confluence Cloud v1 calls" in pages[b.ENDPOINTS] and "leave them where they are for now. The last one has an end date" in t
+    delete = next(r for r in rows(pages[b.ENDPOINTS], "calls") if "<code>DELETE /content/{id}</code></th>" in r)
+    assert "#issuecomment-7948219847" in delete and "sign-in not said" in delete and "No report found" not in delete
+    assert DATA["endpoints"]["stay"][-1]["old"] == "/content/{id}/restriction"      # "the last one" is the one with the date
+
+
+def test_method_and_project_notes(site):
+    pages, _ = site
+    python, projects = shown(pages[b.PYTHON]), shown(pages[b.PROJECTS])
+    assert "14 of the 27 methods below no longer exist, and 2 want the id of the space" in python
+    assert "Gives search results, 25 at a time" in python and "c.cql_all(…), which we did not run" in python
+    assert "adding a comment under a page, and content properties still call v1" in projects
+    assert "Three fixes are open" in projects and 'href="https://github.com/sooperset/mcp-atlassian/pull/1811"' in pages[b.PROJECTS]
+    readme = (ROOT / "README.md").read_text()
+    assert "that is switched off for its site. People report it for calls such as" in readme and "that Atlassian has removed" not in readme
 
 
 def test_the_source_check_can_fail(site):
