@@ -7,8 +7,9 @@ No request leaves this process: we replace the function of the requests library 
 - a v1 path that is in Atlassian's v1 API description (paths.json): status 200
 - any other v1 path: status 410 with the text that people report from real sites
 - a v2 path that is in Atlassian's v2 API description: status 200; any other v2 path: status 404
-- a v2 call with letters where the description wants a whole number, or a page created with a space id that is not a
-  number: status 400. That is our rule, made from the description. A real site can answer something else.
+- a v2 call with letters where the description wants a whole number, with a value that is not in the description's list
+  for a parameter, or for a new page with a space id that is not a number: status 400. That is our rule, made from the
+  description. A real site can answer something else.
 A path that is missing from the description is not proof that every real site answers 410 for it today.
 Made by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
 """
@@ -58,13 +59,14 @@ def answer(method, url, body):
     if name == "v2":
         m, names, whole = hits[0]
         given = dict(zip(names, m.groups()))
-        wrong = [f"{k}={given[k]}" for k in whole["path"] if not given[k].isdigit()]
-        wrong += [f"{k}={v}" for k, vs in parse_qs(parts.query).items() if k in whole["query"] for v in vs if not v.isdigit()]
+        wrong = [f"{k}={given[k]}" for k in whole.get("path", []) if not given[k].isdigit()]
+        wrong += [f"{k}={v}" for k, vs in parse_qs(parts.query).items() if k in whole.get("query", []) for v in vs if not v.isdigit()]
+        wrong += [f"{k}={v}" for k, vs in parse_qs(parts.query).items() if k in whole.get("values", {}) for v in vs if v not in whole["values"][k]]
         if method == "POST" and parts.path.rstrip("/").endswith("/api/v2/pages"):
             space = str(json.loads(body)["spaceId"])
             wrong += [] if space.isdigit() else [f"spaceId={space}"]
         if wrong:
-            return 400, {"errors": [{"status": 400, "title": "fake server: not a number: " + ", ".join(wrong)}]}
+            return 400, {"errors": [{"status": 400, "title": "fake server: not as described: " + ", ".join(wrong)}]}
     return 200, {"results": [ITEM], "size": 1, "limit": 25, "start": 0, **ITEM}
 
 
@@ -114,7 +116,7 @@ CALLS = [      # the call as scripts for v1 write it: the space is a key ("K"), 
 def end(call):
     """How one call ends, with the requests that it made.
 
-    works, gone (410, and it raises an error), gone-hidden (410, but no error), wrong-id (our 400), no-method, or other."""
+    works, gone (410, and it raises an error), gone-hidden (410, but no error), refused (our 400), no-method, or other."""
     log.clear()
     try:
         value = call()
@@ -125,14 +127,14 @@ def end(call):
         if isinstance(e, AttributeError) and not log and "has no attribute" in text:
             return {"end": "no-method", "error": text, "requests": []}
         last = log[-1].rsplit(" ", 1)[1] if log else ""      # the status that stopped the call; the text of the error can hide it
-        return {"end": {"410": "gone", "400": "wrong-id"}.get(last, "other"), "error": f"{type(e).__name__}: {text}", "requests": log[:]}
+        return {"end": {"410": "gone", "400": "refused"}.get(last, "other"), "error": f"{type(e).__name__}: {text}", "requests": log[:]}
     if any(line.endswith(" 410") for line in log):
         return {"end": "gone-hidden", "returned": str(value)[:80], "requests": log[:]}
     return {"end": "works", "requests": log[:]}
 
 
 def replacements(c):
-    """For api_version=2: what we would write instead of the methods that are missing or that want an id now."""
+    """For api_version=2: what we would write instead of the methods that are missing or that want an id now, not a key."""
     def update_or_create():
         page_id = c.get_page_id("K", "T")
         if page_id:
@@ -174,6 +176,7 @@ def main():
         "v2 path in the description": end(lambda: c.get("api/v2/pages/1")),
         "v2 path not in the description": end(lambda: c.get("api/v2/no-such-path")),
         "v2 path with a space key as id": end(lambda: c.get("api/v2/spaces/K")),
+        "v2 path with a value that is not listed": end(lambda: c.get("api/v2/pages", params={"body-format": "none"})),
     }
     methods = {name: end(lambda: getattr(c, name)(*args, **kwargs)) for name, args, kwargs in CALLS}
     result = {"package": "atlassian-python-api", "version": version("atlassian-python-api"), "setup": setup, "controls": controls, "methods": methods}

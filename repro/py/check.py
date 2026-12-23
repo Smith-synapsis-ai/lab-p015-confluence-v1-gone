@@ -10,7 +10,8 @@ import sys
 from pathlib import Path
 
 CONTROLS = {"v1 path in the description": "works", "v1 path not in the description": "gone", "v2 path in the description": "works",
-            "v2 path not in the description": "other", "v2 path with a space key as id": "wrong-id"}
+            "v2 path not in the description": "other", "v2 path with a space key as id": "refused",
+            "v2 path with a value that is not listed": "refused"}
 
 got = json.loads(Path(sys.argv[1]).read_text())
 expect = json.loads(Path(__file__).with_name("expect.json").read_text())["setups"][f"{got['version']} {got['setup']}"]

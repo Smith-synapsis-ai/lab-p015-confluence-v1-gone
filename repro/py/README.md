@@ -10,11 +10,11 @@ The fake answers:
 | any other v1 path | 410 with "This deprecated endpoint has been removed." |
 | a v2 path (`/wiki/api/v2/...`) that is in [Atlassian's v2 API description](https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json) | 200 |
 | any other v2 path | 404 |
-| a v2 call with letters where the description wants a whole number, or a page created with a space id that is not a number | 400 (our rule) |
+| a v2 call with letters where the description wants a whole number, or with a value that is not in its list for a parameter, or a new page with a space id that is not a number | 400 (our rule) |
 
 `paths.json` holds the paths of both files, read on 23 December 2026 at 04:52 UTC, with their checksums. `make_paths.py` made it.
 
-`expect.json` says how we expected each call to end. It was committed before the first run. `check.py` compares.
+`expect.json` says how we expected each call to end. It is committed before the run that uses it. `check.py` compares.
 
 ## Limits
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write paths.json: the paths, methods and whole-number parameters in Atlassian's two API description files.
+"""Write paths.json: the paths and methods in Atlassian's two API description files, with the parameters that take a
+whole number and those that take one of a fixed list of values.
 
     curl -o v1.json https://developer.atlassian.com/cloud/confluence/swagger.v3.json
     curl -o v2.json https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json
@@ -21,6 +22,15 @@ def whole_number(schema: dict) -> bool:
     return schema.get("type") == "integer" or (schema.get("type") == "array" and schema.get("items", {}).get("type") == "integer")
 
 
+def follow(spec: dict, schema: dict) -> dict:
+    while "$ref" in schema:
+        found = spec
+        for key in schema["$ref"][2:].split("/"):
+            found = found[key]
+        schema = found
+    return follow(spec, schema["items"]) if schema.get("type") == "array" else schema
+
+
 def read(name: str, file: str, when: str) -> dict:
     raw = Path(file).read_bytes()
     spec = json.loads(raw)
@@ -31,8 +41,10 @@ def read(name: str, file: str, when: str) -> dict:
         path = prefix + path.replace("\\", "")
         for method in METHODS:
             if method in item:
-                params = [p for p in item.get("parameters", []) + item[method].get("parameters", []) if whole_number(p.get("schema", {}))]
-                paths.setdefault(path, {})[method.upper()] = {k: sorted(p["name"] for p in params if p["in"] == k) for k in ("path", "query")}
+                params = [p for p in item.get("parameters", []) + item[method].get("parameters", []) if "schema" in p]
+                row = {k: sorted(p["name"] for p in params if p["in"] == k and whole_number(p["schema"])) for k in ("path", "query")}
+                row["values"] = {p["name"]: v for p in params if p["in"] == "query" and (v := follow(spec, p["schema"]).get("enum"))}
+                paths.setdefault(path, {})[method.upper()] = {k: v for k, v in row.items() if v}
     return {"from": URLS[name], "read": when, "sha256": hashlib.sha256(raw).hexdigest(), "paths": paths}
 
 
