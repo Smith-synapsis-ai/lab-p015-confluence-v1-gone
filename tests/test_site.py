@@ -236,7 +236,18 @@ def test_the_later_look_is_dated_and_quoted(site):
     pages, _ = site
     home = shown(pages[""])
     assert b.RECHECKED > b.CHECKED
-    assert f"“{b.Q_DEC}”" in home and "At 06:03 UTC it was still the last post there" in home
+    assert f"“{b.Q_DEC}”" in home and f"At {b.RECHECKED[11:16]} UTC it was still the last post there" in home
     assert b.POST40.endswith("/79687/40") and b.POST40 in pages[""]
     for text in pages.values():
-        assert "Looked again at 06:03 UTC on 23 December 2026" in shown(text)
+        assert f"Looked again at {b.RECHECKED[11:16]} UTC on {b.day(b.RECHECKED)}" in shown(text)
+
+
+def test_our_mark_patch_is_linked_and_not_called_part_of_mark(site):
+    """R0031: mark's row links our tested patch, says it is not part of mark and that it never ran on a real site."""
+    pages, _ = site
+    row = next(r for r in rows(pages[b.PROJECTS], "projects") if "kovetskiy/mark" in r)
+    assert "patches/upstream/mark" in row and "our tested patch" in row
+    words = shown("<main>" + row + "</main>")
+    assert "It is not part of mark and has not run against a real Confluence site." in words
+    assert "with mark's fake Confluence" in words
+    assert (ROOT / "patches/upstream/mark/README.md").exists()
