@@ -1,0 +1,47 @@
+name: repro-mcp
+# Calls 16 Confluence tools of the published mcp-atlassian package, before (0.24.10) and with (0.24.11) its fix, against a fake
+# Confluence Cloud that answers 410 for each v1 path that is missing from Atlassian's own API description. Green means: each
+# tool ended as repro/mcp/expect.py says, also where that is an error. No Confluence site is contacted; no secrets, a
+# read-only token, made-up credentials.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, mcp-0-24-11]
+    paths: ["repro/mcp/**", "!repro/mcp/README.md", ".github/workflows/repro-mcp.yml"]
+permissions:
+  contents: read
+jobs:
+  tools:
+    name: mcp-atlassian ${{ matrix.version }}, ${{ matrix.setup }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [0.24.10, 0.24.11]
+        setup: [plain, filter]
+    env:
+      VERSION: ${{ matrix.version }}
+      SETUP: ${{ matrix.setup }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the published package
+        run: |
+          pip install --disable-pip-version-check "mcp-atlassian==$VERSION"
+          python --version; pip freeze
+      - name: Call the tools
+        run: python repro/mcp/run.py "$SETUP" "$RUNNER_TEMP/$VERSION-$SETUP.json"
+      - name: Keep the result, for data/results-mcp.json
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-${{ matrix.version }}-${{ matrix.setup }}
+          path: ${{ runner.temp }}/${{ matrix.version }}-${{ matrix.setup }}.json
+          if-no-files-found: error
+      - name: Compare with expect.py
+        run: python repro/mcp/check.py "$RUNNER_TEMP/$VERSION-$SETUP.json"
