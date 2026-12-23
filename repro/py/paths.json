@@ -1,0 +1,2836 @@
+{
+"v1": {
+"from": "https://developer.atlassian.com/cloud/confluence/swagger.v3.json",
+"paths": {
+"/wiki/rest/api/analytics/content/{contentId}/viewers": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/analytics/content/{contentId}/views": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/audit": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/audit/export": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/audit/retention": {
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/audit/since": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"number",
+"start"
+]
+}
+},
+"/wiki/rest/api/content-states": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/archive": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/blueprint/instance/{draftId}": {
+"POST": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/search": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/rest/api/content/{id}/child/attachment": {
+"POST": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/child/attachment/{attachmentId}": {
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/child/attachment/{attachmentId}/data": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/child/attachment/{attachmentId}/download": {
+"GET": {
+"path": [],
+"query": [
+"version"
+]
+}
+},
+"/wiki/rest/api/content/{id}/copy": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/descendant": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/descendant/{type}": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}": {
+"GET": {
+"path": [
+"version"
+],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}/convert/async/{to}": {
+"GET": {
+"path": [
+"version"
+],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/history/{version}/macro/id/{macroId}/convert/{to}": {
+"GET": {
+"path": [
+"version"
+],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/label": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/label/{label}": {
+"DELETE": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/notification/child-created": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/content/{id}/notification/created": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/content/{id}/pageTree": {
+"DELETE": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/pagehierarchy/copy": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/permission/check": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/restriction": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+},
+"POST": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/restriction/byOperation": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/byGroupId/{groupId}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/restriction/byOperation/{operationKey}/user": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/state": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/state/available": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/version": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/content/{id}/version/{versionNumber}": {
+"DELETE": {
+"path": [
+"versionNumber"
+],
+"query": []
+}
+},
+"/wiki/rest/api/content/{pageId}/move/{position}/{targetId}": {
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/contentbody/convert/async/bulk/tasks": {
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/contentbody/convert/async/{id}": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/contentbody/convert/async/{to}": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/group": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/group/by-id": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/group/picker": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/group/userByGroupId": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/group/{groupId}/membersByGroupId": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/label": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/longtask": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/longtask/{id}": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"sourceVersion",
+"start",
+"targetVersion"
+]
+}
+},
+"/wiki/rest/api/relation/{relationName}/from/{sourceType}/{sourceKey}/to/{targetType}/{targetKey}": {
+"DELETE": {
+"path": [],
+"query": [
+"sourceVersion",
+"targetVersion"
+]
+},
+"GET": {
+"path": [],
+"query": [
+"sourceVersion",
+"targetVersion"
+]
+},
+"PUT": {
+"path": [],
+"query": [
+"sourceVersion",
+"targetVersion"
+]
+}
+},
+"/wiki/rest/api/relation/{relationName}/to/{targetType}/{targetKey}/from/{sourceType}": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"sourceVersion",
+"start",
+"targetVersion"
+]
+}
+},
+"/wiki/rest/api/search": {
+"GET": {
+"path": [],
+"query": [
+"_",
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/search/user": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/settings/lookandfeel": {
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/settings/lookandfeel/custom": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/settings/systemInfo": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/settings/theme": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/settings/theme/selected": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/settings/theme/{themeKey}": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/_private": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/label": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/permission": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/permission/custom-content": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/permission/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/settings": {
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/state": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/state/content": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start",
+"state-id"
+]
+}
+},
+"/wiki/rest/api/space/{spaceKey}/state/settings": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/theme": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/space/{spaceKey}/watch": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/template": {
+"POST": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/template/blueprint": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/template/page": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/template/{contentTemplateId}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/anonymous": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/bulk": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/current": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/email": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/email/bulk": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/memberof": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/user/watch/content/{contentId}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/watch/label/{labelName}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/watch/space/{spaceKey}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/api/user/{userId}/property": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"start"
+]
+}
+},
+"/wiki/rest/api/user/{userId}/property/{key}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/rest/atlassian-connect/1/app/module/dynamic": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+}
+},
+"read": "2026-12-23T04:52Z",
+"sha256": "052112b733fa3d73fc5dc9662f9445bbe46109ace3cbc7955981322d0ed0a3da"
+},
+"v2": {
+"from": "https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json",
+"paths": {
+"/wiki/api/v2/admin-key": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/app/properties": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/app/properties/{propertyKey}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/attachments": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/attachments/{attachment-id}/properties": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/attachments/{attachment-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/attachments/{attachment-id}/versions/{version-number}": {
+"GET": {
+"path": [
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/attachments/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [],
+"query": [
+"version"
+]
+}
+},
+"/wiki/api/v2/attachments/{id}/footer-comments": {
+"GET": {
+"path": [],
+"query": [
+"limit",
+"version"
+]
+}
+},
+"/wiki/api/v2/attachments/{id}/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/attachments/{id}/operations": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/attachments/{id}/thumbnail/download": {
+"GET": {
+"path": [],
+"query": [
+"height",
+"version",
+"width"
+]
+}
+},
+"/wiki/api/v2/attachments/{id}/versions": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts": {
+"GET": {
+"path": [],
+"query": [
+"id",
+"limit",
+"space-id"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{blogpost-id}/properties": {
+"GET": {
+"path": [
+"blogpost-id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"blogpost-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{blogpost-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"blogpost-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"blogpost-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"blogpost-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{blogpost-id}/versions/{version-number}": {
+"GET": {
+"path": [
+"blogpost-id",
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"version"
+]
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/attachments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/classification-level": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/classification-level/reset": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/custom-content": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/footer-comments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/inline-comments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/likes/count": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/likes/users": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/blogposts/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/redact": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/blogposts/{id}/versions": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/classification-levels": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/comments/{comment-id}/properties": {
+"GET": {
+"path": [
+"comment-id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"comment-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/comments/{comment-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"comment-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"comment-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"comment-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/content/convert-ids-to-types": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content": {
+"GET": {
+"path": [],
+"query": [
+"id",
+"limit",
+"space-id"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content/{custom-content-id}/properties": {
+"GET": {
+"path": [
+"custom-content-id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"custom-content-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content/{custom-content-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"custom-content-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"custom-content-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"custom-content-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content/{custom-content-id}/versions": {
+"GET": {
+"path": [
+"custom-content-id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/custom-content/{custom-content-id}/versions/{version-number}": {
+"GET": {
+"path": [
+"custom-content-id",
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"version"
+]
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/custom-content/{id}/attachments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/custom-content/{id}/children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/custom-content/{id}/footer-comments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/custom-content/{id}/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/custom-content/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/data-policies/metadata": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/data-policies/spaces": {
+"GET": {
+"path": [],
+"query": [
+"ids",
+"limit"
+]
+}
+},
+"/wiki/api/v2/databases": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{database-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"database-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"database-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"database-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/ancestors": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/databases/{id}/classification-level": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/classification-level/reset": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/descendants": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"depth",
+"limit"
+]
+}
+},
+"/wiki/api/v2/databases/{id}/direct-children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/databases/{id}/entries": {
+"GET": {
+"path": [],
+"query": []
+},
+"PATCH": {
+"path": [],
+"query": []
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/entries/{entryId}": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/fields": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/properties": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/databases/{id}/views": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/embeds": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/embeds/{embed-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"embed-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"embed-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"embed-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/embeds/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/embeds/{id}/ancestors": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/embeds/{id}/descendants": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"depth",
+"limit"
+]
+}
+},
+"/wiki/api/v2/embeds/{id}/direct-children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/embeds/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/embeds/{id}/properties": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{folder-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"folder-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"folder-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"folder-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{id}/ancestors": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/folders/{id}/descendants": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"depth",
+"limit"
+]
+}
+},
+"/wiki/api/v2/folders/{id}/direct-children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/folders/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{id}/properties": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/folders/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/footer-comments": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/footer-comments/{comment-id}": {
+"DELETE": {
+"path": [
+"comment-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"comment-id"
+],
+"query": [
+"version"
+]
+},
+"PUT": {
+"path": [
+"comment-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/footer-comments/{id}/children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/footer-comments/{id}/likes/count": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/footer-comments/{id}/likes/users": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/footer-comments/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/footer-comments/{id}/versions": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/footer-comments/{id}/versions/{version-number}": {
+"GET": {
+"path": [
+"id",
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/inline-comments": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/inline-comments/{comment-id}": {
+"DELETE": {
+"path": [
+"comment-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"comment-id"
+],
+"query": [
+"version"
+]
+},
+"PUT": {
+"path": [
+"comment-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/inline-comments/{id}/children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/inline-comments/{id}/likes/count": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/inline-comments/{id}/likes/users": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/inline-comments/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/inline-comments/{id}/versions": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/inline-comments/{id}/versions/{version-number}": {
+"GET": {
+"path": [
+"id",
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/labels": {
+"GET": {
+"path": [],
+"query": [
+"label-id",
+"limit"
+]
+}
+},
+"/wiki/api/v2/labels/{id}/attachments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/labels/{id}/blogposts": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit",
+"space-id"
+]
+}
+},
+"/wiki/api/v2/labels/{id}/pages": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit",
+"space-id"
+]
+}
+},
+"/wiki/api/v2/pages": {
+"GET": {
+"path": [],
+"query": [
+"id",
+"limit",
+"space-id"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"version"
+]
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/ancestors": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/attachments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/classification-level": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/classification-level/reset": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/custom-content": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/descendants": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"depth",
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/direct-children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/footer-comments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/inline-comments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/likes/count": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/likes/users": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/redact": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/title": {
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{id}/versions": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/pages/{page-id}/properties": {
+"GET": {
+"path": [
+"page-id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"page-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{page-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"page-id",
+"property-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"page-id",
+"property-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"page-id",
+"property-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/pages/{page-id}/versions/{version-number}": {
+"GET": {
+"path": [
+"page-id",
+"version-number"
+],
+"query": []
+}
+},
+"/wiki/api/v2/slides/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/slides/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/space-permissions": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/space-permissions/transition/access-removals": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-permissions/transition/combinations": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-permissions/transition/role-assignments": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-permissions/transition/tasks/{taskId}": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-role-mode": {
+"GET": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-roles": {
+"GET": {
+"path": [],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/space-roles/{id}": {
+"DELETE": {
+"path": [],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/spaces": {
+"GET": {
+"path": [],
+"query": [
+"ids",
+"limit"
+]
+},
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{id}": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{id}/blogposts": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/classification-level/default": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{id}/content/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/custom-content": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/labels": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{id}/pages": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/permissions": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/spaces/{id}/role-assignments": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{space-id}/properties": {
+"GET": {
+"path": [
+"space-id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"space-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/spaces/{space-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"property-id",
+"space-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"property-id",
+"space-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"property-id",
+"space-id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/tasks": {
+"GET": {
+"path": [],
+"query": [
+"blogpost-id",
+"completed-at-from",
+"completed-at-to",
+"created-at-from",
+"created-at-to",
+"due-at-from",
+"due-at-to",
+"limit",
+"page-id",
+"space-id",
+"task-id"
+]
+}
+},
+"/wiki/api/v2/tasks/{id}": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/user/access/check-access-by-email": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/user/access/invite-by-email": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/users-bulk": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards": {
+"POST": {
+"path": [],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/ancestors": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/whiteboards/{id}/classification-level": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/classification-level/reset": {
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/descendants": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"depth",
+"limit"
+]
+}
+},
+"/wiki/api/v2/whiteboards/{id}/direct-children": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+}
+},
+"/wiki/api/v2/whiteboards/{id}/operations": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/permissions": {
+"DELETE": {
+"path": [
+"id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/properties": {
+"GET": {
+"path": [
+"id"
+],
+"query": [
+"limit"
+]
+},
+"POST": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{id}/restriction-state": {
+"GET": {
+"path": [
+"id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"id"
+],
+"query": []
+}
+},
+"/wiki/api/v2/whiteboards/{whiteboard-id}/properties/{property-id}": {
+"DELETE": {
+"path": [
+"property-id",
+"whiteboard-id"
+],
+"query": []
+},
+"GET": {
+"path": [
+"property-id",
+"whiteboard-id"
+],
+"query": []
+},
+"PUT": {
+"path": [
+"property-id",
+"whiteboard-id"
+],
+"query": []
+}
+}
+},
+"read": "2026-12-23T04:52Z",
+"sha256": "3955b88ad4e11bedb3c1bbdc366ffd3d274a1f1a4937c1aa32831b13dbfe1319"
+}
+}

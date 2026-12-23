@@ -1,0 +1,51 @@
+name: repro-py
+# Calls 27 common methods of atlassian-python-api against a fake Confluence Cloud that answers 410 for each v1 path that
+# is missing from Atlassian's own API description. Green means: each call ended as repro/py/expect.json says, also where
+# that is an error. No Confluence site is contacted; no secrets, a read-only token, made-up credentials.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["repro/py/**", "!repro/py/README.md", ".github/workflows/repro-py.yml"]
+permissions:
+  contents: read
+jobs:
+  methods:
+    name: atlassian-python-api ${{ matrix.case.version }}, ${{ matrix.case.setup }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        case:
+          - {version: 3.41.19, setup: cloud}
+          - {version: 4.0.7, setup: cloud}
+          - {version: 5.0.9, setup: cloud}
+          - {version: 5.0.9, setup: v2}
+    env:
+      VERSION: ${{ matrix.case.version }}
+      SETUP: ${{ matrix.case.setup }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the published package
+        run: |
+          pip install --disable-pip-version-check "atlassian-python-api==$VERSION"
+          python --version; pip freeze
+      - name: Call the methods
+        run: python repro/py/run.py "$SETUP" "$RUNNER_TEMP/$VERSION-$SETUP.json"
+      - name: Keep the result, for data/results.json
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-${{ matrix.case.version }}-${{ matrix.case.setup }}
+          path: ${{ runner.temp }}/${{ matrix.case.version }}-${{ matrix.case.setup }}.json
+          if-no-files-found: error
+      - name: Compare with expect.json
+        run: python repro/py/check.py "$RUNNER_TEMP/$VERSION-$SETUP.json"
+      - name: Is there a newer release? (information only)
+        run: pip index versions atlassian-python-api --disable-pip-version-check | head -1 || true

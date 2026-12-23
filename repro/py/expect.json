@@ -1,0 +1,40 @@
+{
+ "about": "What we expect from each run, written before the first run in GitHub Actions. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. New here and not tried before: wrong-id, the controls and the replacements. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "ends": {
+  "works": "the call ends without an error, and no request got 410",
+  "gone": "the call raises the 410 error",
+  "gone-hidden": "a request got 410, but the call raises no error",
+  "wrong-id": "the call sends a space key where Atlassian's v2 description has an id; our fake server refuses that",
+  "no-method": "the client has no method with this name"
+ },
+ "setups": {
+  "3.41.19 cloud": {
+   "methods": {
+    "works": ["set_page_label", "cql", "get_all_pages_by_label"],
+    "gone": ["get_page_by_id", "get_page_by_title", "get_page_id", "page_exists", "create_page", "update_page", "update_or_create", "append_page", "remove_page", "get_page_child_by_type", "get_child_pages", "get_all_pages_from_space", "get_all_spaces", "get_space", "get_attachments_from_content", "get_page_labels", "get_page_comments", "add_comment", "get_page_properties", "get_page_ancestors", "get_page_space", "attach_content", "history", "get_draft_page_by_id"]
+   }
+  },
+  "4.0.7 cloud": {
+   "methods": {
+    "works": ["set_page_label", "cql", "get_all_pages_by_label"],
+    "gone": ["get_page_by_id", "get_page_by_title", "get_page_id", "page_exists", "create_page", "update_page", "update_or_create", "append_page", "remove_page", "get_page_child_by_type", "get_child_pages", "get_all_pages_from_space", "get_all_spaces", "get_space", "get_attachments_from_content", "get_page_labels", "get_page_comments", "add_comment", "get_page_properties", "get_page_ancestors", "get_page_space", "attach_content", "history", "get_draft_page_by_id"]
+   }
+  },
+  "5.0.9 cloud": {
+   "methods": {
+    "works": ["get_page_id", "page_exists", "get_all_spaces", "set_page_label", "add_comment", "cql"],
+    "gone": ["get_page_by_id", "get_page_by_title", "create_page", "update_page", "get_page_child_by_type", "get_child_pages", "get_all_pages_from_space", "get_page_space"],
+    "gone-hidden": ["remove_page"],
+    "wrong-id": ["get_space"],
+    "no-method": ["update_or_create", "append_page", "get_attachments_from_content", "get_page_labels", "get_page_comments", "get_page_properties", "get_page_ancestors", "attach_content", "history", "get_draft_page_by_id", "get_all_pages_by_label"]
+   }
+  },
+  "5.0.9 v2": {
+   "methods": {
+    "works": ["get_page_by_id", "get_page_by_title", "get_page_id", "update_page", "get_child_pages", "get_all_spaces", "get_page_labels", "get_page_properties", "get_page_ancestors", "get_page_space", "cql"],
+    "wrong-id": ["create_page", "get_space"],
+    "no-method": ["page_exists", "update_or_create", "append_page", "remove_page", "get_page_child_by_type", "get_all_pages_from_space", "get_attachments_from_content", "set_page_label", "get_page_comments", "add_comment", "attach_content", "history", "get_draft_page_by_id", "get_all_pages_by_label"]
+   }
+  }
+ }
+}
