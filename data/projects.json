@@ -186,7 +186,7 @@
    "release": "17.5.0",
    "released": "2026-12-09",
    "release_url": "https://github.com/kovetskiy/mark/releases/tag/v17.5.0",
-   "note": "Finding a page fails on the site address. The reporter got past it with the api.atlassian.com address as the base URL, but --preserve-comments fails there too.",
+   "note": "Finding a page fails on the site address. The reporter got past it with the api.atlassian.com address as the base URL, but --preserve-comments fails there too. We wrote a patch: on a Cloud site address, mark then uses its existing v2 calls and reads the comments for --preserve-comments from v2. It passes mark's own tests, with mark's fake Confluence, in our GitHub Actions. It is not part of mark and has not run against a real Confluence site.",
    "code": [
     {
      "path": "confluence/api.go",
@@ -203,6 +203,10 @@
     {
      "text": "issue 1342",
      "url": "https://github.com/kovetskiy/mark/issues/1342"
+    },
+    {
+     "text": "our tested patch",
+     "url": "https://github.com/Smith-synapsis-ai/lab-p015-confluence-v1-gone/tree/main/patches/upstream/mark"
     }
    ]
   },
