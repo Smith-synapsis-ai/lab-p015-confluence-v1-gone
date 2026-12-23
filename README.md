@@ -10,7 +10,7 @@ Confluence Cloud answers this, with status 410, when a program calls an old v1 R
 
 In this repository:
 
-- [repro/py](repro/py/README.md): 27 methods of `atlassian-python-api` in versions 3.41.19, 4.0.7 and 5.0.9, run against a fake Confluence Cloud in GitHub Actions.
+- [repro/py](repro/py/README.md): 27 methods of `atlassian-python-api` in versions 3.41.19, 4.0.7, 5.0.9 and 5.0.10, run against a fake Confluence Cloud in GitHub Actions.
 - [repro/mcp](repro/mcp/README.md): 16 calls to Confluence tools of `mcp-atlassian`, before (0.24.10) and with (0.24.11) its fix, run against the same kind of fake in GitHub Actions.
 - [patches/upstream/mark](patches/upstream/mark/README.md): a patch for the publishing tool [mark](https://github.com/kovetskiy/mark), so that it uses its v2 calls on Cloud site addresses too. A workflow runs mark's own tests without it (they fail with the 410) and with it (they pass). It is not part of mark.
 

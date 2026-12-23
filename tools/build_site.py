@@ -28,7 +28,7 @@ ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
 PUBLISHED = CHANGED = "2026-12-23"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
-RECHECKED = "2026-12-23T19:16:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
+RECHECKED = "2026-12-23T22:54:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -44,6 +44,8 @@ CJS = "https://github.com/MrRefactoring/confluence.js"
 CJS_AT = CJS + "/blob/9b295e1c90c213ae45cddec2454cb61a0a5ad7e9/"
 PY_ISSUE = "https://github.com/atlassian-api/atlassian-python-api/issues/1804"
 PY_PR = "https://github.com/atlassian-api/atlassian-python-api/pull/1805"
+PY_510 = "https://github.com/atlassian-api/atlassian-python-api/releases/tag/5.0.10"      # 23 Dec 2026 22:33 UTC: PR 1805 and PR 1809
+PY_1809 = "https://github.com/atlassian-api/atlassian-python-api/pull/1809"      # get_page_by_title on Cloud -> v2, answers {"results": [...]}
 # Atlassian staff in the notice thread
 Q_NOV = "On Monday, March 31, 2025 all Confluence v1 APIs currently marked as deprecated will be removed from service."
 Q_MAR = "have decided to extend the deprecation until April 30, 2025"
@@ -64,7 +66,7 @@ ENDS = {      # how a call ended in the run: label, colour
     "refused": ("400, wrong value", "warn"), "no-method": ("No such method", "warn"),
 }
 MCP_ENDS = {"works": ("No error", "good"), "gone": ("Error", "bad"), "gone-hidden": ("Empty list, no error", "bad")}
-SETUPS = [("4.0.7", "cloud"), ("5.0.9", "cloud"), ("5.0.9", "v2")]
+SETUPS = [("4.0.7", "cloud"), ("5.0.9", "cloud"), ("5.0.10", "cloud"), ("5.0.10", "v2")]
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b57a4'/%3E"
         "%3Cpath d='M9 9l14 14M23 9L9 23' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")
 
@@ -139,7 +141,7 @@ def limits(up: str) -> str:
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
 <li>The results for Python and mcp-atlassian come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
-<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: Onyx had its fix for spaces in a release of its 5.2 line ({link(ONYX_5210, "5.2.10")}, 19:05 UTC), but not in 6.0.0. mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC the same day). The {link(PY_PR, "atlassian-python-api fix")} was still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: atlassian-python-api had a release with fixes for Cloud ({link(PY_510, "5.0.10")}, 22:33 UTC), and we ran it: <a href="{up}{PYTHON}">what it changes</a>. Onyx had its fix for spaces in a release of its 5.2 line ({link(ONYX_5210, "5.2.10")}, 19:05 UTC), but not in 6.0.0. mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC the same day). mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
 </ul></section>"""
 
 
@@ -209,7 +211,7 @@ confluence = Confluence(
     url="https://YOUR-SITE.atlassian.net",
     username="you@example.com",
     password=API_TOKEN,
-    api_version=2,      # without this, 5.0.9 still sends most page calls to v1
+    api_version=2,      # without this, 5.0.10 still sends most page calls to v1
 )
 page = confluence.get_page_by_id("PAGE_ID", body_format="storage")"""
 NODE_FIX = """import { createV2Client } from 'confluence.js';      // 3.x, needs Node 22 or newer
@@ -230,9 +232,9 @@ def home_page(data) -> str:
     desc = "Confluence Cloud answers 410 with this text when a script calls an old v1 REST endpoint that is switched off for its site. Since 22 December 2026 people report it for plain API tokens too. Which calls are affected, and the fix for curl, Python and Node."
     seven = {r["name"] for r in data["endpoints"]["reports"].values() if r["date"] == "2026-12-22"}
     near = direct(data)
-    new = counts(data["runs"]["5.0.9", "cloud"])
-    v2 = counts(data["runs"]["5.0.9", "v2"])
-    methods = len(data["runs"]["5.0.9", "v2"]["methods"])
+    new = counts(data["runs"]["5.0.10", "cloud"])
+    v2 = counts(data["runs"]["5.0.10", "v2"])
+    methods = len(data["runs"]["5.0.10", "v2"]["methods"])
     old_mcp = data["mcp"]["0.24.10", "plain"]
     old_fail = sum(t["end"] != "works" for t in old_mcp.values())
     checks = "".join(f'<li>{r["at"][11:19]} UTC, {code(r["request"])}: <strong>{r["status"]}</strong></li>' for r in data["site-check"]["requests"])
@@ -278,7 +280,7 @@ They did not try the attachment upload. (The {link(MCP_NOTES, "release notes of 
 </ul>
 <p>API tokens: one reporter used the same user name and token for v2 and got 200 ({link(data["endpoints"]["reports"]["cme383"]["url"], "report")}). OAuth: v2 needs new scopes, such as <code>read:page:confluence</code>, <code>write:page:confluence</code> and <code>read:space:confluence</code>. With the old scopes, people got 401 “scope does not match” ({link(data["endpoints"]["reports"]["cli296"]["url"], "report")}).</p>
 <h2 id="python">Fix it in Python</h2>
-<p>With <code>atlassian-python-api</code>, an upgrade alone is not enough. In our simulation, version 5.0.9 still ended with a 410 error in {new["gone"]} of 27 common methods. Upgrade <em>and</em> set <code>api_version=2</code>, then change the calls that still fail: {v2["no-method"]} of the {methods} methods no longer exist, and {v2["refused"]} want the id of the space, not its key:</p>
+<p>With <code>atlassian-python-api</code>, an upgrade alone is not enough. In our simulation, version 5.0.10 of 23 December 2026 still ended with a 410 error in {new["gone"]} of 27 common methods. Upgrade <em>and</em> set <code>api_version=2</code>, then change the calls that still fail: {v2["no-method"]} of the {methods} methods no longer exist, and {v2["refused"]} want the id of the space, not its key:</p>
 {pre(PY_CLIENT)}
 <p><a href="{PYTHON}">All 27 methods: what fails and what to write</a>.</p>
 <h2 id="node">Fix it in Node</h2>
@@ -334,42 +336,51 @@ def endpoints_page(data) -> str:
 
 def python_page(data) -> str:
     title = f"{ERROR} atlassian-python-api: which methods fail and what to write"
-    desc = "27 common methods of atlassian-python-api 3.41.19, 4.0.7 and 5.0.9 with the old Confluence v1 calls switched off, from a simulation in GitHub Actions, and what to write instead with api_version=2."
+    desc = "27 common methods of atlassian-python-api 3.41.19, 4.0.7, 5.0.9 and 5.0.10 with the old Confluence v1 calls switched off, from a simulation in GitHub Actions, and what to write instead with api_version=2."
     runs, run = data["runs"], data["results"]["run"]
-    old, new, v2 = (counts(runs[s]) for s in SETUPS)
+    old, prev, new, v2 = (counts(runs[s]) for s in SETUPS)
+    same_v2 = all(runs["5.0.9", "v2"]["methods"][n]["end"] == m["end"] for n, m in runs["5.0.10", "v2"]["methods"].items())
+    moved = [n for n, m in runs["5.0.10", "cloud"]["methods"].items() if m["end"] != runs["5.0.9", "cloud"]["methods"][n]["end"]]
     write, note = data["methods"]["write"], data["methods"]["note"]
     rows = []
     for name in runs[SETUPS[0]]["methods"]:
         cells = [pill(ENDS, runs[s]["methods"][name]["end"]) for s in SETUPS]
-        do = (pre(write[name]) if name in write else "Same name." if runs[SETUPS[2]]["methods"][name]["end"] == "works" else "–") + (f'<span class="soft">{esc(note[name])}</span>' if name in note else "")
+        do = (pre(write[name]) if name in write else "Same name." if runs[SETUPS[-1]]["methods"][name]["end"] == "works" else "–") + (f'<span class="soft">{esc(note[name])}</span>' if name in note else "")
         rows.append([code(name), *cells, do])
-    hidden = runs["5.0.9", "cloud"]["methods"]["remove_page"]["returned"]
-    words = runs["5.0.9", "v2"]["controls"]["v1 path not in the description"]["error"]
+    hidden = {runs[v, "cloud"]["methods"]["remove_page"].get("returned") for v in ("5.0.9", "5.0.10")}
+    assert len(hidden) == 1, hidden
+    hidden = hidden.pop()
+    words = runs["5.0.10", "v2"]["controls"]["v1 path not in the description"]["error"]
     refused = [n for n, m in runs["5.0.9", "cloud"]["methods"].items() if m["end"] == "refused"]
+    fixed = [n for n in refused if runs["5.0.10", "cloud"]["methods"][n]["end"] == "works"]
+    quiet = [n for n, m in runs["5.0.9", "cloud"]["methods"].items() if m["end"] == "gone-hidden"]
+    assert quiet == ["remove_page"] and prev["gone-hidden"] == new["gone-hidden"] == 1, quiet
     body = f"""<h1>{ERROR}<br>atlassian-python-api: what fails and what to write</h1>
 <pre class="msg"><code>requests.exceptions.HTTPError: {FULL}</code></pre>
-<p class="lead">Upgrade to 5.0.9 <em>and</em> create the client with <code>api_version=2</code>. Then change the calls that still fail: {v2["no-method"]} of the {len(rows)} methods below no longer exist, and {v2["refused"]} want the id of the space, not its key.</p>
+<p class="lead">Upgrade to 5.0.10 <em>and</em> create the client with <code>api_version=2</code>. Then change the calls that still fail: {v2["no-method"]} of the {len(rows)} methods below no longer exist, and {v2["refused"]} want the id of the space, not its key.</p>
 {pre(PY_CLIENT)}
 <p>We called 27 common methods against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description. What came out:</p>
 <ul>
 <li><strong>3.41.19 and 4.0.7:</strong> {old["gone"]} of 27 raise the 410 error. {old["works"]} give no error. The two versions gave the same result for each method.</li>
-<li><strong>5.0.9 without <code>api_version=2</code>:</strong> {new["gone"]} raise the 410 error, {new["no-method"]} methods do not exist any more, {new["refused"]} send v2 a value that it does not accept, {new["works"]} give no error. And <code>remove_page</code> got a 410 but raised nothing: it returned the number {esc(hidden)}. If your script does not look at that number, it believes that the page is gone.</li>
-<li><strong>5.0.9 with <code>api_version=2</code>:</strong> no 410. {v2["works"]} give no error, {v2["no-method"]} methods do not exist, and {v2["refused"]} need the id of the space where you gave its key.</li>
+<li><strong>5.0.9 without <code>api_version=2</code>:</strong> {prev["gone"]} raise the 410 error, {prev["no-method"]} methods do not exist any more, {prev["refused"]} send v2 a value that it does not accept, {prev["works"]} give no error, and <code>remove_page</code> gets a 410 without an error (next line).</li>
+<li><strong>5.0.10 without <code>api_version=2</code></strong> ({link(PY_510, "released")} on 23 December 2026, 22:33 UTC): {new["gone"]} raise the 410 error, {new["no-method"]} methods do not exist any more, {new["refused"]} {"sends" if new["refused"] == 1 else "send"} v2 a value that it does not accept, {new["works"]} give no error. {len(moved)} methods changed: {", ".join(code(n) for n in moved)}. <code>get_page_by_title</code> now gives an answer of another shape: <a href="#traps">see the traps</a>. In both versions, <code>remove_page</code> got a 410 but raised nothing: it returned the number {esc(hidden)}. If your script does not look at that number, it believes that the page is gone.</li>
+<li><strong>5.0.10 with <code>api_version=2</code>:</strong> no 410. {v2["works"]} give no error, {v2["no-method"]} methods do not exist, and {v2["refused"]} need the id of the space where you gave its key.{" 5.0.9 gave the same result for each method, so if you already use 5.0.9 with this setting, the upgrade changes none of these 27 results." if same_v2 else ""}</li>
 </ul>
 <h2 id="methods">The 27 methods</h2>
-<p>In the last column, <code>c</code> is a 5.0.9 client with <code>api_version=2</code>, <code>id</code> is the id of a page, and <code>html</code> is the text in storage format. Calls like these, with made-up values, gave no error in the same run.</p>
-{table("table-methods", ["Method", "3.41.19 and 4.0.7", "5.0.9", "5.0.9, api_version=2", "What to write with api_version=2"], rows)}
+<p>In the last column, <code>c</code> is a 5.0.10 client with <code>api_version=2</code>, <code>id</code> is the id of a page, and <code>html</code> is the text in storage format. Calls like these, with made-up values, gave no error in the same run.</p>
+{table("table-methods", ["Method", "3.41.19 and 4.0.7", "5.0.9", "5.0.10", "5.0.10, api_version=2", "What to write with api_version=2"], rows)}
 <p class="soft">Results: {link(run, "the run")}; {link(f"{REPO}/blob/main/data/results.json", "its output")}, with each request; {link(f"{REPO}/blob/main/repro/py/README.md", "how it works")}. “No error” means that the library sent calls that Atlassian describes and did not stop. It does not mean that the answer has the fields that your script reads: v2 answers have another shape, for example <code>spaceId</code> where v1 had <code>space.key</code>.</p>
-<h2 id="traps">Three traps</h2>
+<h2 id="traps">Four traps</h2>
 <ul>
 <li><strong>“Unknown error”.</strong> With <code>api_version=2</code>, a call that still goes to a removed v1 path does not show the text about the endpoint. In our run it was only <code>{esc(words)}</code>. Look at <code>e.response.status_code</code>.</li>
-<li><strong>{", ".join(code(n) for n in refused[:2])} in 5.0.9 without <code>api_version=2</code>.</strong> They send <code>body-format=none</code>, and a user got a 400 for that from a real site ({link(PY_ISSUE, "issue 1804")}). A {link(PY_PR, "fix")} was open on {day(CHECKED)}.</li>
+<li><strong>{" and ".join(code(n) for n in fixed)} in 5.0.9 without <code>api_version=2</code>.</strong> They send <code>body-format=none</code>, and a user got a 400 for that from a real site ({link(PY_ISSUE, "issue 1804")}). The {link(PY_PR, "fix")} is in {link(PY_510, "5.0.10")}, and in our run both gave no error there.</li>
+<li><strong><code>get_page_by_title</code> in 5.0.10 without <code>api_version=2</code>.</strong> It gives no 410 any more, but it gives <code>{{"results": […]}}</code>. In 3.41.19 and 4.0.7 it gave the page itself, or <code>None</code>. So <code>page["id"]</code> stops with a <code>KeyError</code>, and <code>if page:</code> is true even when no page was found. <code>expand</code> has no effect: write <code>body_format="storage"</code> to get the body. In 5.0.9 and 5.0.10 the argument for the space is called <code>space_key</code>, not <code>space</code>, here and in <code>page_exists</code> ({link(PY_510, "release notes")}, {link(PY_1809, "pull request 1809")}).</li>
 <li><strong><code>create_page("KEY", …)</code> with <code>api_version=2</code>.</strong> Its first argument is now the space id. The library sends your key as <code>spaceId</code>, also when you write <code>space="KEY"</code>. Our fake refuses that. We did not try it on a real site.</li>
 </ul>
 <h2 id="stay-old">If you cannot upgrade now</h2>
 <p>The client can also send a path that you write yourself. We tried this with a site address as <code>url</code>:</p>
 {pre('page = confluence.get("api/v2/pages/PAGE_ID", params={"body-format": "storage"})')}
-<p>In our run, a call like this gave no error in 3.41.19, 4.0.7 and 5.0.9. IncidentBot made {link("https://github.com/incidentbot/incidentbot/issues/788", "its fix")} this way.</p>"""
+<p>In our run, a call like this gave no error in 3.41.19, 4.0.7, 5.0.9 and 5.0.10. IncidentBot made {link("https://github.com/incidentbot/incidentbot/issues/788", "its fix")} this way.</p>"""
     return page(PYTHON, "python", title, desc, body, wide=True)
 
 

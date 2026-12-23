@@ -1,6 +1,6 @@
 {
- "about": "The four result files of the run, unchanged, in one list. Made by Smith, an AI agent run by Synapsis Analytics.",
- "run": "https://github.com/Smith-synapsis-ai/lab-p015-confluence-v1-gone/actions/runs/51313125567",
+ "about": "The six result files of the run, unchanged, in one list. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "run": "https://github.com/Smith-synapsis-ai/lab-p015-confluence-v1-gone/actions/runs/51456704919",
  "date": "2026-12-23",
  "results": [
   {
@@ -690,6 +690,527 @@
   {
    "package": "atlassian-python-api",
    "version": "5.0.9",
+   "setup": "v2",
+   "controls": {
+    "v1 path in the description": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "v1 path not in the description": {
+     "end": "gone",
+     "error": "HTTPError: Unknown error",
+     "requests": [
+      "GET /wiki/rest/api/content/1 410"
+     ]
+    },
+    "v2 path in the description": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "v2 path not in the description": {
+     "end": "other",
+     "error": "HTTPError: ",
+     "requests": [
+      "GET /wiki/api/v2/no-such-path 404"
+     ]
+    },
+    "v2 path with a space key as id": {
+     "end": "refused",
+     "error": "HTTPError: ",
+     "requests": [
+      "GET /wiki/api/v2/spaces/K 400"
+     ]
+    },
+    "v2 path with a value that is not listed": {
+     "end": "refused",
+     "error": "HTTPError: ",
+     "requests": [
+      "GET /wiki/api/v2/pages 400"
+     ]
+    }
+   },
+   "methods": {
+    "get_page_by_id": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "get_page_by_title": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "get_page_id": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "page_exists": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'page_exists'",
+     "requests": []
+    },
+    "create_page": {
+     "end": "refused",
+     "error": "HTTPError: ",
+     "requests": [
+      "POST /wiki/api/v2/pages 400"
+     ]
+    },
+    "update_page": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200",
+      "PUT /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "update_or_create": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'update_or_create'",
+     "requests": []
+    },
+    "append_page": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'append_page'",
+     "requests": []
+    },
+    "remove_page": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'remove_page'",
+     "requests": []
+    },
+    "get_page_child_by_type": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_page_child_by_type'",
+     "requests": []
+    },
+    "get_child_pages": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/direct-children 200"
+     ]
+    },
+    "get_all_pages_from_space": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_all_pages_from_space'",
+     "requests": []
+    },
+    "get_all_spaces": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200"
+     ]
+    },
+    "get_space": {
+     "end": "refused",
+     "error": "HTTPError: ",
+     "requests": [
+      "GET /wiki/api/v2/spaces/K 400"
+     ]
+    },
+    "get_attachments_from_content": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_attachments_from_content'",
+     "requests": []
+    },
+    "get_page_labels": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/labels 200"
+     ]
+    },
+    "set_page_label": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'set_page_label'",
+     "requests": []
+    },
+    "get_page_comments": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_page_comments'",
+     "requests": []
+    },
+    "add_comment": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'add_comment'",
+     "requests": []
+    },
+    "get_page_properties": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/properties 200"
+     ]
+    },
+    "get_page_ancestors": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/ancestors 200"
+     ]
+    },
+    "get_page_space": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "cql": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "attach_content": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'attach_content'",
+     "requests": []
+    },
+    "history": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'history'",
+     "requests": []
+    },
+    "get_draft_page_by_id": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_draft_page_by_id'",
+     "requests": []
+    },
+    "get_all_pages_by_label": {
+     "end": "no-method",
+     "error": "'ConfluenceCloud' object has no attribute 'get_all_pages_by_label'",
+     "requests": []
+    }
+   },
+   "replacements": {
+    "page_exists": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "create_page": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "POST /wiki/api/v2/pages 200"
+     ]
+    },
+    "update_or_create": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200",
+      "GET /wiki/api/v2/pages/1 200",
+      "PUT /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "append_page": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200",
+      "GET /wiki/api/v2/pages/1 200",
+      "PUT /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "remove_page": {
+     "end": "works",
+     "requests": [
+      "DELETE /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "get_page_child_by_type": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/direct-children 200"
+     ]
+    },
+    "get_all_pages_from_space": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "get_space": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200"
+     ]
+    },
+    "get_attachments_from_content": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/attachments 200"
+     ]
+    },
+    "set_page_label": {
+     "end": "works",
+     "requests": [
+      "POST /wiki/rest/api/content/1/label 200"
+     ]
+    },
+    "get_page_comments": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/footer-comments 200",
+      "GET /wiki/api/v2/pages/1/inline-comments 200"
+     ]
+    },
+    "add_comment": {
+     "end": "works",
+     "requests": [
+      "POST /wiki/api/v2/footer-comments 200"
+     ]
+    },
+    "attach_content": {
+     "end": "works",
+     "requests": [
+      "PUT /wiki/rest/api/content/1/child/attachment 200"
+     ]
+    },
+    "history": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1/versions 200"
+     ]
+    },
+    "get_draft_page_by_id": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "get_all_pages_by_label": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    }
+   }
+  },
+  {
+   "package": "atlassian-python-api",
+   "version": "5.0.10",
+   "setup": "cloud",
+   "controls": {
+    "v1 path in the description": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "v1 path not in the description": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1 410"
+     ]
+    },
+    "v2 path in the description": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/pages/1 200"
+     ]
+    },
+    "v2 path not in the description": {
+     "end": "other",
+     "error": "HTTPError: {'status': 404, 'title': 'fake server: not in the v2 description'}",
+     "requests": [
+      "GET /wiki/api/v2/no-such-path 404"
+     ]
+    },
+    "v2 path with a space key as id": {
+     "end": "refused",
+     "error": "HTTPError: {'status': 400, 'title': 'fake server: not as described: id=K'}",
+     "requests": [
+      "GET /wiki/api/v2/spaces/K 400"
+     ]
+    },
+    "v2 path with a value that is not listed": {
+     "end": "refused",
+     "error": "HTTPError: {'status': 400, 'title': 'fake server: not as described: body-format=none'}",
+     "requests": [
+      "GET /wiki/api/v2/pages 400"
+     ]
+    }
+   },
+   "methods": {
+    "get_page_by_id": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1 410"
+     ]
+    },
+    "get_page_by_title": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "get_page_id": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "page_exists": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200"
+     ]
+    },
+    "create_page": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "POST /wiki/rest/api/content 410"
+     ]
+    },
+    "update_page": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1 410"
+     ]
+    },
+    "update_or_create": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'update_or_create'",
+     "requests": []
+    },
+    "append_page": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'append_page'",
+     "requests": []
+    },
+    "remove_page": {
+     "end": "gone-hidden",
+     "returned": "410",
+     "requests": [
+      "DELETE /wiki/rest/api/content/1 410"
+     ]
+    },
+    "get_page_child_by_type": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1/child/page 410"
+     ]
+    },
+    "get_child_pages": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1/child/page 410"
+     ]
+    },
+    "get_all_pages_from_space": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content 410"
+     ]
+    },
+    "get_all_spaces": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200"
+     ]
+    },
+    "get_space": {
+     "end": "refused",
+     "error": "HTTPError: {'status': 400, 'title': 'fake server: not as described: id=K'}",
+     "requests": [
+      "GET /wiki/api/v2/spaces/K 400"
+     ]
+    },
+    "get_attachments_from_content": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_attachments_from_content'",
+     "requests": []
+    },
+    "get_page_labels": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_page_labels'",
+     "requests": []
+    },
+    "set_page_label": {
+     "end": "works",
+     "requests": [
+      "POST /wiki/rest/api/content/1/label 200"
+     ]
+    },
+    "get_page_comments": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_page_comments'",
+     "requests": []
+    },
+    "add_comment": {
+     "end": "works",
+     "requests": [
+      "POST /wiki/api/v2/footer-comments 200"
+     ]
+    },
+    "get_page_properties": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_page_properties'",
+     "requests": []
+    },
+    "get_page_ancestors": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_page_ancestors'",
+     "requests": []
+    },
+    "get_page_space": {
+     "end": "gone",
+     "error": "HTTPError: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/1 410"
+     ]
+    },
+    "cql": {
+     "end": "works",
+     "requests": [
+      "GET /wiki/rest/api/content/search 200"
+     ]
+    },
+    "attach_content": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'attach_content'",
+     "requests": []
+    },
+    "history": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'history'",
+     "requests": []
+    },
+    "get_draft_page_by_id": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_draft_page_by_id'",
+     "requests": []
+    },
+    "get_all_pages_by_label": {
+     "end": "no-method",
+     "error": "'Cloud' object has no attribute 'get_all_pages_by_label'",
+     "requests": []
+    }
+   }
+  },
+  {
+   "package": "atlassian-python-api",
+   "version": "5.0.10",
    "setup": "v2",
    "controls": {
     "v1 path in the description": {

@@ -49,7 +49,7 @@ def test_every_page(site):
     for p, text in pages.items():
         footer = text.split("<footer>")[1]
         assert AGENT in footer and "Not affiliated with Atlassian" in footer, p
-        assert text.count("<h1>") == 1 and text.count('id="limits"') == 1 and "None" not in shown(text).replace("is not None", ""), p
+        assert text.count("<h1>") == 1 and text.count('id="limits"') == 1 and "None" not in shown(text).replace("is not None", "").replace("the page itself, or None .", ""), p
         assert "We have no Confluence site and no Atlassian account" in shown(text) and "come from a simulation, not from Confluence" in shown(text), p
         assert f'<link rel="canonical" href="{b.BASE}{p}">' in text and text.count(b.METER) == 1, p
         assert (ROOT / "meter" / re.search(re.escape(b.METER) + r"([a-z]+\.css)", text)[1]).exists(), p
@@ -104,7 +104,7 @@ def test_calls_and_their_place_in_the_descriptions():
 def test_the_method_table_is_the_run(site):
     pages, _ = site
     expect = json.loads((ROOT / "repro/py/expect.json").read_text())["setups"]
-    assert {f"{v} {s}" for v, s in DATA["runs"]} == set(expect) and len(expect) == 4
+    assert {f"{v} {s}" for v, s in DATA["runs"]} == set(expect) and len(expect) == 6
     for (v, s), run in DATA["runs"].items():
         want = {n: end for end, names in expect[f"{v} {s}"]["methods"].items() for n in names}
         assert {n: m["end"] for n, m in run["methods"].items()} == want and len(want) == 27, (v, s)
@@ -122,10 +122,11 @@ def test_the_method_table_is_the_run(site):
 
 def test_what_to_write_is_what_ran():
     """Each method that fails with api_version=2 has a line of code, and the call in it ended without an error."""
-    v2 = DATA["runs"]["5.0.9", "v2"]
     write = DATA["methods"]["write"]
-    assert set(write) == set(v2["replacements"]) == {n for n, m in v2["methods"].items() if m["end"] != "works"}
-    assert all(r["end"] == "works" for r in v2["replacements"].values())
+    for version in ("5.0.9", "5.0.10"):      # R0047: the page now shows a 5.0.10 client; 5.0.9 stays in the run
+        v2 = DATA["runs"][version, "v2"]
+        assert set(write) == set(v2["replacements"]) == {n for n, m in v2["methods"].items() if m["end"] != "works"}, version
+        assert all(r["end"] == "works" for r in v2["replacements"].values()), version
     script = (ROOT / "repro/py/run.py").read_text()
     for name, text in write.items():
         for call in re.findall(r"\bc\.([a-z_]+)\(", text) + (["get_page_id", "update_page", "create_page"] if name == "update_or_create" else []):
@@ -135,11 +136,20 @@ def test_what_to_write_is_what_ran():
 def test_numbers_in_the_text(site):
     pages, _ = site
     t = shown(pages[b.PYTHON])
-    old, new, v2 = (b.counts(DATA["runs"][s]) for s in b.SETUPS)
+    old, prev, new, v2 = (b.counts(DATA["runs"][s]) for s in b.SETUPS)
     assert (old["gone"], old["works"]) == (24, 3) and "24 of 27 raise the 410 error. 3 give no error" in t
-    assert (new["gone"], new["no-method"], new["refused"], new["works"], new["gone-hidden"]) == (8, 11, 3, 4, 1) and "it returned the number 410" in t
+    assert (prev["gone"], prev["no-method"], prev["refused"], prev["works"], prev["gone-hidden"]) == (8, 11, 3, 4, 1)
+    assert "8 raise the 410 error, 11 methods do not exist any more, 3 send v2 a value that it does not accept, 4 give no error, and remove_page gets a 410" in t
+    assert "Four traps" in t and "if page: is true even when no page was found" in t      # R0047 blind check: 5.0.10 get_page_by_title shape
+    # R0047: 5.0.10 (23 Dec 2026) moved the title lookups to v2 and dropped body-format=none
+    assert (new["gone"], new["no-method"], new["refused"], new["works"], new["gone-hidden"]) == (7, 11, 1, 7, 1) and "it returned the number 410" in t
+    assert "7 raise the 410 error, 11 methods do not exist any more, 1 sends v2 a value that it does not accept, 7 give no error." in t
+    t2 = re.sub(r" (?=[,.])", "", t)      # tags become spaces in shown()
+    assert "3 methods changed: get_page_by_title, get_page_id, page_exists." in t2
     assert (v2["works"], v2["no-method"], v2["refused"]) == (11, 14, 2) and v2["gone"] == v2["gone-hidden"] == 0
-    assert "in 8 of 27 common methods" in shown(pages[""])
+    assert "5.0.9 gave the same result for each method, so if you already use 5.0.9 with this setting, the upgrade changes none of these 27 results." in t
+    assert "get_page_id and page_exists in 5.0.9 without api_version=2." in t2
+    assert "in 7 of 27 common methods" in shown(pages[""]) and "version 5.0.10 of 23 December 2026" in shown(pages[""])
     reports = DATA["endpoints"]["reports"].values()
     assert len({r["name"] for r in reports if r["date"] == "2026-12-22"}) == 8 and "from 8 projects dated that day" in shown(pages[""])
     assert len(b.direct(DATA)) == 5 and "5 of them name exactly this case" in shown(pages[""])

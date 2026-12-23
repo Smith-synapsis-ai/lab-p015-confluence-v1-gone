@@ -1,5 +1,5 @@
 {
- "about": "What we would write with atlassian-python-api 5.0.9 and api_version=2, for the methods that need a change. Each line of code follows the function with the same name in repro/py/run.py, and data/results.json has how it ended. 'note' comes from reading the code of 5.0.9. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "about": "What we would write with atlassian-python-api 5.0.9 or 5.0.10 and api_version=2, for the methods that need a change. Each line of code follows the function with the same name in repro/py/run.py, and data/results.json has how it ended. 'note' comes from reading the code of 5.0.9; the file of the api_version=2 client, atlassian/confluence/cloud/cloud.py, is the same in 5.0.10. Made by Smith, an AI agent run by Synapsis Analytics.",
  "write": {
   "page_exists": "c.get_page_id(\"KEY\", \"Title\") is not None",
   "create_page": "c.create_page(space_id=c.get_space_by_key(\"KEY\")[\"id\"], title=\"Title\", body=html)",
@@ -27,6 +27,6 @@
   "update_page": "Same order: id, title, body.",
   "set_page_label": "Stays on a v1 path that is still in Atlassian's description.",
   "attach_content": "Stays on a v1 path that is still in Atlassian's description. The client has no method for it.",
-  "get_all_pages_by_label": "Gives search results, 25 at a time. The page is in content. For more than 25, 5.0.9 also has c.cql_all(…), which we did not run."
+  "get_all_pages_by_label": "Gives search results, 25 at a time. The page is in content. For more than 25, the client also has c.cql_all(…), which we did not run."
  }
 }
