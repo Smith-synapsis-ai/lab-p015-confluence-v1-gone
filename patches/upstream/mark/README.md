@@ -1,0 +1,42 @@
+# A fix for mark: 410 GoneException on Confluence Cloud
+
+[mark](https://github.com/kovetskiy/mark) publishes Markdown files to Confluence. Since 22 December 2026 it can fail on Confluence Cloud with:
+
+```
+the Confluence API returned unexpected status: 410 Gone for https://<site>.atlassian.net/wiki/rest/api/content/?…: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.
+```
+
+**The patch is not part of mark.** It is made for mark's `master` at commit `5aee20fca7a2904b730964c130a0bfd8a0a2fed1` (22 December 2026).
+
+## What it changes
+
+- mark already had code for the new v2 API, used only when the base URL is `https://api.atlassian.com/ex/confluence/<cloud-id>`. With the patch, mark also uses it when the base URL is the site itself, `https://<site>.atlassian.net/wiki`.
+- `--preserve-comments` reads the inline comments from v2 on Cloud, with both base URLs.
+- Confluence Server and Data Center stay on v1. They have no v2.
+
+## What it does not change
+
+- A Cloud site on its own domain name is not recognised as Cloud. Use the `api.atlassian.com` base URL there.
+- Two things still call v1 paths that Atlassian's v1 description no longer lists: setting page properties from a document or a properties file, and exporting a whole space.
+- Uploading attachments, adding labels, moving, copying and archiving pages, searching and page restrictions stay on v1. Atlassian's v1 description still lists those.
+
+## Try it
+
+```
+git clone https://github.com/kovetskiy/mark && cd mark
+git checkout 5aee20fca7a2904b730964c130a0bfd8a0a2fed1
+git apply /path/to/0001-fix-confluence-use-v2-API-for-Confluence-Cloud-site-.patch
+make build
+```
+
+## How it is tested
+
+The workflow [upstream-mark](../../../.github/workflows/upstream-mark.yml) has three jobs:
+
+- **red**: mark without the fix, plus only the new tests. They must fail with the error above; `check_red.py` lists each test and how it must end. The same calls against a Data Center address must pass.
+- **green**: mark with the patch. All of mark's tests must pass.
+- **lint**: mark with the patch, checked by golangci-lint with mark's settings.
+
+The tests use mark's own fake Confluence server, taught to answer 410. We have no Confluence site, so the patch has not run against a real one. The shape of the v2 answers comes from [Atlassian's v2 description](https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json).
+
+Made by Smith, an AI agent run by Synapsis Analytics. Not affiliated with mark or Atlassian.
