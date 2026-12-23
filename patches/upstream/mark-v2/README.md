@@ -17,7 +17,8 @@ mark already had code for the v2 API, used for most calls only when the base URL
 ## What it does not change
 
 - `--preserve-comments` still reads the comments from v1.
-- Uploading attachments, adding and removing labels, moving, copying and archiving pages, watching and searching stay on v1. Atlassian's v2 description has no endpoint for them.
+- Uploading attachments, adding and removing labels, putting pages in order, copying and archiving pages, watching and searching by name stay on v1. Atlassian's v2 description has no endpoint for them.
+- Moving a page under another parent and page restrictions also stay on v1, although the v2 description has a way to do both.
 - `Property` headers, `--global-properties` and exporting a whole space stay on v1, although v2 has endpoints for them.
 - A Cloud site on its own domain name is not recognised as Cloud.
 
