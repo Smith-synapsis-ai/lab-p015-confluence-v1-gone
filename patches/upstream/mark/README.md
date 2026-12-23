@@ -29,7 +29,7 @@ the Confluence API returned unexpected status: 410 Gone for https://<site>.atlas
 ## Other news, 23 December 2026
 
 - **Another fix for part of this.** Another contributor opened a draft pull request, [1343](https://github.com/kovetskiy/mark/pull/1343), which reads the inline comments from v2 through `api.atlassian.com`. Its description says that page lookup on the site address is a separate issue. We have not run it.
-- **A user's report, not our test.** With a classic token through `api.atlassian.com`, a [user reports](https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609) 410 for v1 `GET` on a page, its attachment list, its labels and a space. We read mark's code at the commit above and did not run this: through that address, mark reads pages, attachments and labels with v2. It uploads attachments and adds labels with v1, and the user did not report on those writes.
+- **A user's report, not our test.** With a classic token through `api.atlassian.com`, [a user reports](https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609) 410 for v1 `GET` on a page, its attachment list, its labels and a space. We read mark's code at the commit above and did not run this: through that address, mark reads pages, attachments and labels with v2. It uploads attachments and adds labels with v1, and the user did not report on those writes.
 
 ## Try it
 

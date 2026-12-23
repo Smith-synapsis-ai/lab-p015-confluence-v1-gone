@@ -258,7 +258,7 @@ They did not try the attachment upload. This is one user's report about the <cod
 {pre(CURL_TEST)}
 <ul>
 <li><strong>Not each site and not each sign-in is the same.</strong> One project saw on 22 December that scoped API tokens still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). A public site still answered v1 when we asked it <a href="#our-check">without signing in</a>. We would move anyway.</li>
-<li><strong>Not all v1 calls are gone.</strong> Search, attachment upload and adding labels are still in Atlassian's v1 description. <a href="{ENDPOINTS}#stay">Which ones stay</a>. A path in the description is no promise for your site: <a href="#gateway-report">one user reports</a> that through <code>api.atlassian.com</code>, reading a page's attachments and labels on v1 answers 410.</li>
+<li><strong>Not all v1 calls are gone.</strong> Search, attachment upload and adding labels are still in Atlassian's v1 description. <a href="{ENDPOINTS}#stay">Which ones stay</a>. Reading them is another call: <a href="#gateway-report">one user reports</a> that through <code>api.atlassian.com</code>, the v1 reads of a page's attachments and labels answer 410. They did not try the upload.</li>
 <li><strong>Confluence Data Center</strong> has only v1 and is not affected, as {link(data["endpoints"]["reports"]["elitea8022"]["url"], "one report")} points out.</li>
 </ul>
 <h2 id="curl">Fix it with curl, or in your own HTTP code</h2>
