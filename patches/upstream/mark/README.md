@@ -16,7 +16,7 @@ the Confluence API returned unexpected status: 410 Gone for https://<site>.atlas
 
 ## What else is different on a site address
 
-- mark makes more requests, because v2 gives only the direct parent of a page. In our test, publishing a page again took 18 requests instead of 8.
+- mark makes more requests, because v2 gives only the direct parent of a page and stores the page width separately. In our test, publishing a page again took 18 requests instead of 8; a deeper page takes more.
 - `--minor-edit` may have no effect: Atlassian's v2 description of a page update has no field for it. mark sends the field anyway, as it already does with the `api.atlassian.com` base URL.
 - `--preserve-comments` stops with an error if v2 answers 404 for the comments. [One user reported that](https://community.developer.atlassian.com/t/confluence-rest-api-v2-doesnt-return-inline-comment-404-instead-v1-works-bug/86668) in 2024 for a page with a resolved comment.
 
