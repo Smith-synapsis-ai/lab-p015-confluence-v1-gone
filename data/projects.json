@@ -149,7 +149,7 @@
    "release": "0.24.11",
    "released": "2026-12-23",
    "release_url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11",
-   "note": "Upgrade to 0.24.11, published on 23 December at 14:05 UTC. On Confluence Cloud it now uses v2 for API tokens too. We ran 0.24.10 and 0.24.11 against a fake Confluence Cloud, see below. Its release notes say that it was tested on a real Cloud site with a classic API token and with OAuth, not with a scoped API token.",
+   "note": "Upgrade to 0.24.11, published on 23 December at 14:05 UTC. On Confluence Cloud it now uses v2 for API tokens too, for the calls that Atlassian removed from v1. We ran 0.24.10 and 0.24.11 against a fake Confluence Cloud, see below. Its release notes say that it was tested on a real Cloud site with a classic API token and with OAuth, not with a scoped API token.",
    "code": [
     {
      "path": "src/mcp_atlassian/confluence/client.py",

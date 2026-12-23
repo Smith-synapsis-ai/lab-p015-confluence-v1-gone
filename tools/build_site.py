@@ -285,7 +285,7 @@ They did not try the attachment upload. (The {link(MCP_NOTES, "release notes of 
 {pre(NODE_FIX)}
 <p class="soft">We read the code of confluence.js and did not run it. With plain <code>fetch</code>, use the addresses from the curl part.</p>
 <h2 id="mcp">If you use mcp-atlassian</h2>
-<p><strong>Upgrade to 0.24.11 or newer.</strong> It came out on 23 December 2026 at 14:05 UTC, and on Confluence Cloud it uses v2 for API tokens too ({link(MCP_NOTES, "release notes")}). In {link(data["results-mcp"]["run"], "our run")} against a fake Confluence Cloud, {old_fail} of {len(old_mcp)} calls to its Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11. <a href="{PROJECTS}#mcp">Which calls, and what to watch for</a>.</p>
+<p><strong>Upgrade to 0.24.11 or newer.</strong> It came out on 23 December 2026 at 14:05 UTC, and on Confluence Cloud it now uses v2 for API tokens too, for the calls that Atlassian removed from v1 ({link(MCP_NOTES, "release notes")}). In {link(data["results-mcp"]["run"], "our run")} against a fake Confluence Cloud, {old_fail} of {len(old_mcp)} calls to its Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11. <a href="{PROJECTS}#mcp">Which calls, and what to watch for</a>.</p>
 <h2 id="our-check">One real site, five requests</h2>
 <p>On 23 December 2026 we asked the {link(data["site-check"]["page"], "OpenMRS wiki")}, which anybody can read, for the same page through v1 and v2. We did not sign in.</p>
 <ul>{checks}</ul>
@@ -378,14 +378,14 @@ def mcp_part(data) -> str:
     ok = lambda r: sum(t["end"] == "works" for t in r.values())      # noqa: E731
     rows = [[code(name), pill(MCP_ENDS, old[name]["end"]), pill(MCP_ENDS, new[name]["end"])] for name in old]
     return f"""<h2 id="mcp">mcp-atlassian: before and after 0.24.11</h2>
-<p>If you use it with Confluence Cloud and an API token, upgrade to 0.24.11 or newer. We made {len(old)} calls to {len({n.split(",")[0] for n in old})} of its Confluence tools against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results-mcp"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description.</p>
+<p>If you use it with Confluence Cloud and an API token, upgrade to 0.24.11 or newer. We made {len(old)} calls to {len({n.split(",")[0] for n in old})} of its 35 Confluence tools against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results-mcp"]["date"])}. The fake answers 410 for each v1 call (method and path) that is missing from Atlassian's description. We did not run the other tools, for example inline comments, copying a page and restrictions.</p>
 {table("table-mcp", ["Call", "0.24.10", "0.24.11"], rows)}
 <ul>
 <li><strong>With an API token:</strong> {ok(old)} of {len(old)} calls gave no error with 0.24.10, and {ok(new)} of {len(new)} with 0.24.11.</li>
 <li><strong>With <code>CONFLUENCE_SPACES_FILTER</code> set too:</strong> {ok(old_f)} of {len(old_f)} with 0.24.10, and {ok(new_f)} of {len(new_f)} with 0.24.11. With the old version, <code>get_page</code> said that the page “is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified”, although the reason was the 410.</li>
-<li><strong>Do not trust an empty answer from 0.24.10.</strong> After the 410, <code>get_comments</code> gave an empty list and no error. <code>get_page</code> with a title said that the page was not found. And <code>add_label</code> reported an error although the fake had accepted the label.</li>
+<li><strong>Do not trust an empty answer or an error from 0.24.10.</strong> After the 410, <code>get_comments</code> gave an empty list and no error. <code>get_page</code> with a title said that the page was not found. And <code>add_label</code> reported an error although the fake had accepted the label. So look at the page before you try again.</li>
 </ul>
-<p>What to know before you upgrade, from the {link(MCP_NOTES, "release notes")}: <code>is_minor_edit</code> is ignored on Cloud, because v2 has no such setting. A scoped API token needs the granular scopes of v2, for example <code>read:page:confluence</code>, and the maintainers did not test one. Search, attachment upload, adding and removing labels, and moving a page still use v1. The notes say that Atlassian keeps serving those calls.</p>
+<p>What to know before you upgrade, from the {link(MCP_NOTES, "release notes")}: <code>is_minor_edit</code> is ignored on Cloud, because v2 has no such setting. A scoped API token needs the granular scopes of v2, for example <code>read:page:confluence</code>, and the maintainers did not test one. Search, attachment upload, adding and removing labels, moving a page, restrictions, the current user, templates and page views still use v1. The notes say that Atlassian keeps serving those calls. For Server and Data Center, which stay on v1, this release changes nothing.</p>
 <p class="soft">{link(f"{REPO}/blob/main/data/results-mcp.json", "The output of the run")}, with each request; {link(f"{REPO}/blob/main/repro/mcp/README.md", "how it works")}. We did not run it with OAuth, with a scoped token or against a real site.</p>"""
 
 
@@ -403,7 +403,7 @@ def projects_page(data) -> str:
     said = ", ".join(f"{n[s]} “{STATUS[s][0]}”" for s in STATUS if n[s])
     body = f"""<h1>{ERROR}<br>Is there a fix for the tool that you use?</h1>
 <p class="lead">We looked at {len(rows)} tools that talk to Confluence Cloud: {said}.</p>
-<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The row of mcp-atlassian is from {RECHECKED[11:16]} UTC. We read the code on the main branch and did not run these tools, except mcp-atlassian. This is a selection, so a tool that is missing here can be affected too.</p>
+<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The row of mcp-atlassian is from {RECHECKED[11:16]} UTC. We read the code on the main branch. We ran only mcp-atlassian (below) and, for our patch, mark's own tests. This is a selection, so a tool that is missing here can be affected too.</p>
 {table("projects", ["Tool", "State", "Release", "Note", "Source"], rows)}
 <dl>{"".join(f"<dt>{pill(STATUS, s)}</dt><dd>{esc(d['status'][s])}</dd>" for s in STATUS if n[s])}</dl>
 <p>Release is the one with the fix, or else the newest that we found.</p>
