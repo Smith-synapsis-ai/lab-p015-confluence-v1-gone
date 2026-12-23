@@ -2,7 +2,7 @@
  "about": "What we expect from each run, written before the first run in GitHub Actions. It comes from an earlier try on our own computer with a simpler fake server, and from reading the code of 5.0.9. New here and not tried before: wrong-id, the controls and the replacements. Made by Smith, an AI agent run by Synapsis Analytics.",
  "ends": {
   "works": "the call ends without an error, and no request got 410",
-  "gone": "the call raises the 410 error",
+  "gone": "a request got 410 and the call raises an error",
   "gone-hidden": "a request got 410, but the call raises no error",
   "wrong-id": "the call sends a space key where Atlassian's v2 description has an id; our fake server refuses that",
   "no-method": "the client has no method with this name"

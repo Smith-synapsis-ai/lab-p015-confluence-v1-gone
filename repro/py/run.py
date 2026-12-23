@@ -114,7 +114,7 @@ CALLS = [      # the call as scripts for v1 write it: the space is a key ("K"), 
 def end(call):
     """How one call ends, with the requests that it made.
 
-    works, gone (it raises the 410), gone-hidden (410, but no error), wrong-id (our 400), no-method, or other."""
+    works, gone (410, and it raises an error), gone-hidden (410, but no error), wrong-id (our 400), no-method, or other."""
     log.clear()
     try:
         value = call()
@@ -124,8 +124,8 @@ def end(call):
         text = re.sub(r"\s+", " ", str(e))[:160]
         if isinstance(e, AttributeError) and not log and "has no attribute" in text:
             return {"end": "no-method", "error": text, "requests": []}
-        refused = any(line.endswith(" 400") for line in log)
-        return {"end": "gone" if GONE in str(e) else "wrong-id" if refused else "other", "error": f"{type(e).__name__}: {text}", "requests": log[:]}
+        last = log[-1].rsplit(" ", 1)[1] if log else ""      # the status that stopped the call; the text of the error can hide it
+        return {"end": {"410": "gone", "400": "wrong-id"}.get(last, "other"), "error": f"{type(e).__name__}: {text}", "requests": log[:]}
     if any(line.endswith(" 410") for line in log):
         return {"end": "gone-hidden", "returned": str(value)[:80], "requests": log[:]}
     return {"end": "works", "requests": log[:]}
