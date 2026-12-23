@@ -1,0 +1,120 @@
+name: upstream-mark
+# Proves patches/upstream/mark: a fix for the 410 GoneException in the publishing tool mark, on Confluence Cloud.
+#   red    mark as it is + only the new tests: they must FAIL, with the error text people report
+#   green  mark + the whole patch: all of mark's tests must pass
+#   lint   mark + the whole patch: golangci-lint with mark's own settings
+# The tests talk to mark's own fake server. No Confluence site is contacted; no secrets, a read-only token.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [mark-fix]
+    paths: ["patches/upstream/mark/**", ".github/workflows/upstream-mark.yml"]
+permissions:
+  contents: read
+env:
+  MARK_SHA: 5aee20fca7a2904b730964c130a0bfd8a0a2fed1
+jobs:
+  red:
+    name: "red: unpatched mark fails the new tests with the 410"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Add only the new tests and the fake server they use
+        working-directory: mark
+        run: |
+          git apply --include='*_test.go' --include='confluence/confluencetest/*' ../lab/patches/upstream/mark/*.patch
+          git status --short
+      - name: Run the new tests (a failure is expected here, and checked in the next step)
+        working-directory: mark
+        run: |
+          status=0
+          go test -json -count=1 -run '^(TestPublishToACloudSite|TestCloudSite.*|TestDataCenterContentCallsStayOnV1|TestInlineComments.*)$' . ./confluence > "$RUNNER_TEMP/red.json" || status=$?
+          echo "go test ended with $status"
+          test "$status" -eq 1
+      - name: Each test failed for the reported reason, and the Data Center control passed
+        run: python3 lab/patches/upstream/mark/check_red.py "$RUNNER_TEMP/red.json"
+
+  green:
+    name: "green: patched mark passes all its tests"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Apply the patch
+        working-directory: mark
+        run: |
+          git apply ../lab/patches/upstream/mark/*.patch
+          git status --short
+      # As in mark's own CI: the first start of the runner's browser is slow, and the diagram tests wait 90 s for it.
+      - name: Warm up Chrome
+        timeout-minutes: 5
+        run: google-chrome --headless --disable-gpu --no-sandbox --dump-dom about:blank
+      - name: go test ./... -count=1
+        working-directory: mark
+        run: |
+          set -o pipefail
+          go test ./... -count=1 2>&1 | grep -v '^{"level"'
+      - name: make test (what mark's CI runs, with the race detector)
+        working-directory: mark
+        run: |
+          status=0
+          make test > "$RUNNER_TEMP/make-test.txt" 2>&1 || status=$?
+          grep -E '^(ok|FAIL|panic|--- FAIL|make)|^ +--- FAIL|DATA RACE' "$RUNNER_TEMP/make-test.txt" || true
+          grep -E '^--- (PASS|FAIL): Test(PublishToACloudSite|CloudSite|DataCenterContent|InlineComments)' "$RUNNER_TEMP/make-test.txt"
+          exit "$status"
+
+  lint:
+    name: "lint: golangci-lint with mark's settings"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Apply the patch
+        working-directory: mark
+        run: git apply ../lab/patches/upstream/mark/*.patch
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0, as mark's CI
+        with:
+          version: v2.16.0
+          working-directory: mark
+          skip-cache: true
