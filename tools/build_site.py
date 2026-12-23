@@ -250,7 +250,7 @@ def home_page(data) -> str:
 <ul>
 <li><strong>Ids, not keys.</strong> v2 wants the number of the space. Look it up with <code>/spaces?keys=KEY</code>.</li>
 <li><strong>No body unless you ask.</strong> Add <code>body-format=storage</code>.</li>
-<li><strong>A cursor, not start.</strong> For the next results, call the relative address in <code>_links.next</code> until there is none.</li>
+<li><strong>A cursor, not start.</strong> For the next results, call the relative address in <code>_links.next</code> until there is none. It starts with <code>/wiki/api/v2/</code>, so put it after <code>https://YOUR-SITE.atlassian.net</code>, not after <code>…/wiki</code>.</li>
 </ul>
 <p>API tokens: one reporter used the same user name and token for v2 and got 200 ({link(data["endpoints"]["reports"]["cme383"]["url"], "report")}). OAuth: v2 needs new scopes, such as <code>read:page:confluence</code>, <code>write:page:confluence</code> and <code>read:space:confluence</code>. With the old scopes, people got 401 “scope does not match” ({link(data["endpoints"]["reports"]["cli296"]["url"], "report")}).</p>
 <h2 id="python">Fix it in Python</h2>
@@ -297,7 +297,7 @@ def endpoints_page(data) -> str:
 <p>Old calls start with <code>https://YOUR-SITE.atlassian.net/wiki/rest/api</code>, new ones with <code>https://YOUR-SITE.atlassian.net/wiki/api/v2</code>. The new calls are from Atlassian's {link(V2_SPEC, "v2 API description")}; {link(V2_DOCS, "its readable version")}.</p>
 <p><strong>The reports do not agree.</strong> For {both} calls we found both a 410 and an answer. For {ours} of these, the answer is our own check of one public site. Sites, sign-ins and dates differ, so we show both sides.</p>
 {table("calls", ["Old call (v1)", "New call (v2)", "What to know", "Reported 410 by", "Reported still working by", "In Atlassian's v1 list?"], body_rows)}
-<p>v2 lists come in pages. Call the relative address in <code>_links.next</code> until there is none.</p>
+<p>v2 lists come in pages. Call the relative address in <code>_links.next</code> until there is none. It starts with <code>/wiki/api/v2/</code>, so put it after <code>https://YOUR-SITE.atlassian.net</code>, not after <code>…/wiki</code>.</p>
 <h2 id="stay">Calls that stay on v1</h2>
 <p>These are still in Atlassian's v1 description. We would leave them where they are for now. The last one has an end date:</p>
 {table("staying", ["Call (v1)", "What to know", "Reported still working by", "In Atlassian's v1 list?"], stay)}

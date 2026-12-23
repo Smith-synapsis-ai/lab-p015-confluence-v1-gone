@@ -223,3 +223,9 @@ def test_the_source_check_can_fail(site):
     pages, _ = site
     broken = re.sub(r'<a href="https://[^"]+">', "<a>", pages[b.PROJECTS])
     assert not any('<a href="https://' in r for r in rows(broken, "projects"))
+
+
+def test_next_link_goes_after_the_site_not_after_wiki():
+    # Blind check R0028: `_links.next` already starts with /wiki, so a reader must not end up with /wiki/wiki.
+    src = (ROOT / "tools" / "build_site.py").read_text(encoding="utf-8")
+    assert src.count("not after <code>…/wiki</code>") == 2
