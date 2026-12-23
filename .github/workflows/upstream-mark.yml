@@ -43,7 +43,7 @@ jobs:
         working-directory: mark
         run: |
           status=0
-          go test -json -count=1 -run '^(TestPublishToACloudSite|TestCloudSiteContentCallsUseV2|TestDataCenterContentCallsStayOnV1|TestInlineComments.*)$' . ./confluence > "$RUNNER_TEMP/red.json" || status=$?
+          go test -json -count=1 -run '^(TestPublishToACloudSite|TestCloudSite.*|TestDataCenterContentCallsStayOnV1|TestInlineComments.*)$' . ./confluence > "$RUNNER_TEMP/red.json" || status=$?
           echo "go test ended with $status"
           test "$status" -eq 1
       - name: Each test failed for the reported reason, and the Data Center control passed

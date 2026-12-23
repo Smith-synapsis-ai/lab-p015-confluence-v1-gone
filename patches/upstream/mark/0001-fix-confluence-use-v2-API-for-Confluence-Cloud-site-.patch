@@ -1,31 +1,33 @@
-From eab560c31217be259e38c32834015d232f34536b Mon Sep 17 00:00:00 2001
+From 29494cc05591344eb355c883b69a70d44767431c Mon Sep 17 00:00:00 2001
 From: "Smith (AI agent, Smith Lab)"
  <Smith-synapsis-ai@users.noreply.github.com>
-Date: Wed, 23 Dec 2026 08:11:02 +0100
+Date: Wed, 23 Dec 2026 08:49:01 +0100
 Subject: [PATCH] fix(confluence): use v2 API for Confluence Cloud site URLs
 
-Confluence Cloud now answers the v1 page endpoints with
+Confluence Cloud has started to answer the v1 page endpoints with
 
     410 GoneException: This deprecated endpoint has been removed.
 
-mark already had v2 forms of these calls, used only through the
-api.atlassian.com gateway. Use them on a Cloud site's own URL as well.
-Server and Data Center, which serve no v2, stay on v1.
+mark already had v2 forms of these calls, used for most of them only
+through the api.atlassian.com gateway. Use them on a Cloud site's own URL
+as well. Server and Data Center, which serve no v2, stay on v1.
 
---preserve-comments read v1's child/comment on every base URL. On Cloud it
-now reads v2's inline-comments.
+--preserve-comments read v1's child/comment on every base URL. On a known
+Cloud host it now reads v2's inline-comments.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  README.md                           |   9 +-
- cloud_site_test.go                  |  67 +++++++++
- confluence/api.go                   |  47 +++---
- confluence/cloud_site_test.go       | 225 ++++++++++++++++++++++++++++
- confluence/confluencetest/server.go | 108 ++++++++++++-
+ cloud_site_test.go                  |  73 ++++++++
+ confluence/api.go                   |  47 ++---
+ confluence/cloud_site_test.go       | 273 ++++++++++++++++++++++++++++
+ confluence/confluencetest/server.go | 107 ++++++++++-
  confluence/download.go              |   5 +-
  confluence/operations.go            |   2 +-
- confluence/v2pages.go               |  86 ++++++++++-
- 8 files changed, 510 insertions(+), 39 deletions(-)
+ confluence/v2pages.go               |  81 ++++++++-
+ docs/export.md                      |   6 +-
+ export/okf.go                       |   3 +-
+ 10 files changed, 564 insertions(+), 42 deletions(-)
  create mode 100644 cloud_site_test.go
  create mode 100644 confluence/cloud_site_test.go
 
@@ -64,10 +66,10 @@ index 6c34f10..e48eab3 100644
  `read:confluence-user`) alongside the granular ones.
 diff --git a/cloud_site_test.go b/cloud_site_test.go
 new file mode 100644
-index 0000000..f5a3d66
+index 0000000..6fa49b2
 --- /dev/null
 +++ b/cloud_site_test.go
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,73 @@
 +package mark
 +
 +import (
@@ -84,8 +86,8 @@ index 0000000..f5a3d66
 +
 +// TestPublishToACloudSite is issue #1342 end to end: Confluence Cloud answers
 +// 410 to the v1 page endpoints on a site's own URL. A publish that creates a
-+// page, and one that updates it and keeps its inline comments, have to get by
-+// without them.
++// page, and one that updates it and keeps its inline comments, a resolved one
++// included, have to get by without them.
 +func TestPublishToACloudSite(t *testing.T) {
 +	server := confluencetest.New(t)
 +	home := server.AddPage("DOCS", "Home", "page", "")
@@ -117,22 +119,28 @@ index 0000000..f5a3d66
 +		return page
 +	}
 +
-+	created := publish("A short guide.")
++	created := publish("A short guide to read.")
 +	stored := server.Page(created.ID)
 +	require.NotNil(t, stored)
 +	assert.Equal(t, parent.ID, stored.ParentID)
 +	assert.Equal(t, []string{"how-to"}, stored.Labels)
 +
-+	const marker = `<ac:inline-comment-marker ac:ref="ref-1">short guide</ac:inline-comment-marker>`
-+	require.Contains(t, stored.Body, "short guide")
-+	server.EditPage(created.ID, strings.Replace(stored.Body, "short guide", marker, 1))
++	const (
++		open     = `<ac:inline-comment-marker ac:ref="ref-1">short guide</ac:inline-comment-marker>`
++		resolved = `<ac:inline-comment-marker ac:ref="ref-2">to read</ac:inline-comment-marker>`
++	)
++	require.Contains(t, stored.Body, "short guide to read")
++	server.EditPage(created.ID, strings.Replace(stored.Body, "short guide to read", open+" "+resolved, 1))
 +	server.AddComment(created.ID, confluencetest.InlineComment{Location: "inline", MarkerRef: "ref-1", Selection: "short guide"})
++	server.AddComment(created.ID, confluencetest.InlineComment{
++		Location: "inline", MarkerRef: "ref-2", Selection: "to read", Resolution: "resolved",
++	})
 +
-+	updated := publish("A short guide, revised.")
++	updated := publish("A short guide to read, revised.")
 +	assert.Equal(t, created.ID, updated.ID, "the second publish updates the page the first one made")
 +
 +	stored = server.Page(created.ID)
-+	assert.Contains(t, stored.Body, "A "+marker+", revised.")
++	assert.Contains(t, stored.Body, "A "+open+" "+resolved+", revised.")
 +	assert.Equal(t, parent.ID, stored.ParentID, "a republish must not move the page")
 +}
 diff --git a/confluence/api.go b/confluence/api.go
@@ -301,10 +309,10 @@ index b175c92..fe7c515 100644
  
 diff --git a/confluence/cloud_site_test.go b/confluence/cloud_site_test.go
 new file mode 100644
-index 0000000..6aa8548
+index 0000000..3330fde
 --- /dev/null
 +++ b/confluence/cloud_site_test.go
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,273 @@
 +package confluence_test
 +
 +import (
@@ -472,12 +480,53 @@ index 0000000..6aa8548
 +	})
 +}
 +
++// v2 writes the page's width in a request of its own, after the content.
++func TestCloudSiteUpdateStoresThePageWidth(t *testing.T) {
++	api, server := newCloudSiteAPI(t)
++	doc := server.AddPage("DOCS", "Doc", "page", "")
++
++	page := &confluence.PageInfo{ID: doc.ID, Title: "Doc", Type: "page"}
++	page.Version.Number = 1
++	require.NoError(t, api.UpdatePage(context.Background(), page, "<p>new</p>", confluence.UpdateOptions{Appearance: "full-width"}))
++
++	width := server.ContentProperty(doc.ID, "content-appearance-published")
++	require.NotNil(t, width)
++	assert.JSONEq(t, `"full-width"`, string(width.Value))
++}
++
++// An update refused as a conflict is sent again against the version the page
++// has, which is read from v2 as well.
++func TestCloudSiteUpdateRetriesAStaleVersion(t *testing.T) {
++	api, server := newCloudSiteAPI(t)
++	doc := server.AddPage("DOCS", "Doc", "page", "")
++	server.EditPage(doc.ID, "<p>by hand</p>")
++
++	page := &confluence.PageInfo{ID: doc.ID, Title: "Doc", Type: "page"}
++	page.Version.Number = 1
++	require.NoError(t, api.UpdatePage(context.Background(), page, "<p>new</p>", confluence.UpdateOptions{}))
++
++	assert.Equal(t, int64(3), page.Version.Number)
++	assert.Equal(t, "<p>new</p>", server.Page(doc.ID).Body)
++}
++
++// A create refused for a title that a page in the trash holds says so, which
++// takes a lookup of that page through v2.
++func TestCloudSiteCreateNamesTheTrashedPageHoldingTheTitle(t *testing.T) {
++	api, server := newCloudSiteAPI(t)
++	doc := server.AddPage("DOCS", "Doc", "page", "")
++	server.TrashPage(doc.ID)
++
++	_, err := api.CreatePage(context.Background(), "DOCS", "page", nil, "Doc", "<p/>")
++	require.ErrorContains(t, err, "is trashed (id "+doc.ID+")")
++}
++
 +// TestInlineCommentsThroughV2 reads them on both of Cloud's base URLs, for a
 +// page and for a blogpost, past the end of the first page of results. A footer
-+// comment is not among them, and a resolved one or one whose text is gone is
-+// told apart, since its marker is not to be put back.
++// comment is not among them. Every other one is "inline", whatever its
++// resolution status, so that its marker is put back.
 +func TestInlineCommentsThroughV2(t *testing.T) {
-+	const open = 260
++	const plain = 260
++	statuses := []string{"open", "reopened", "resolved", "dangling"}
 +
 +	for name, baseURL := range map[string]string{
 +		"site":    "http://tenant.atlassian.net/wiki",
@@ -493,9 +542,12 @@ index 0000000..6aa8548
 +
 +				page := server.AddPage("DOCS", "Commented", pageType, "")
 +				server.AddComment(page.ID, confluencetest.InlineComment{Location: "footer"})
-+				server.AddComment(page.ID, confluencetest.InlineComment{Location: "resolved", MarkerRef: "done", Selection: "old"})
-+				server.AddComment(page.ID, confluencetest.InlineComment{Location: "dangling", MarkerRef: "lost", Selection: "gone"})
-+				for i := range open {
++				for _, status := range statuses {
++					server.AddComment(page.ID, confluencetest.InlineComment{
++						Location: "inline", MarkerRef: "ref-" + status, Selection: "a " + status + " one", Resolution: status,
++					})
++				}
++				for i := range plain {
 +					server.AddComment(page.ID, confluencetest.InlineComment{
 +						Location: "inline", MarkerRef: "ref-" + strconv.Itoa(i), Selection: "selection " + strconv.Itoa(i),
 +					})
@@ -503,11 +555,15 @@ index 0000000..6aa8548
 +
 +				comments, err := api.GetInlineComments(context.Background(), page.ID)
 +				require.NoError(t, err)
-+				require.Len(t, comments.Results, open+2)
-+				assert.Equal(t, "resolved", comments.Results[0].Extensions.Location)
-+				assert.Equal(t, "resolved", comments.Results[1].Extensions.Location)
++				require.Len(t, comments.Results, len(statuses)+plain)
++				for i, status := range statuses {
++					comment := comments.Results[i].Extensions
++					assert.Equal(t, "inline", comment.Location, status)
++					assert.Equal(t, "ref-"+status, comment.InlineProperties.MarkerRef)
++					assert.Equal(t, "a "+status+" one", comment.InlineProperties.OriginalSelection)
++				}
 +
-+				last := comments.Results[open+1].Extensions
++				last := comments.Results[len(comments.Results)-1].Extensions
 +				assert.Equal(t, "inline", last.Location)
 +				assert.Equal(t, "ref-259", last.InlineProperties.MarkerRef)
 +				assert.Equal(t, "selection 259", last.InlineProperties.OriginalSelection)
@@ -531,10 +587,10 @@ index 0000000..6aa8548
 +	require.ErrorIs(t, err, confluence.ErrNotFound)
 +}
 diff --git a/confluence/confluencetest/server.go b/confluence/confluencetest/server.go
-index dbce836..c665569 100644
+index dbce836..f02bbd6 100644
 --- a/confluence/confluencetest/server.go
 +++ b/confluence/confluencetest/server.go
-@@ -12,10 +12,12 @@
+@@ -12,14 +12,17 @@
  package confluencetest
  
  import (
@@ -547,7 +603,12 @@ index dbce836..c665569 100644
  	"net/http"
  	"net/http/httptest"
  	"net/url"
-@@ -120,8 +122,11 @@ func (a *Attachment) v1JSON() map[string]any {
+ 	"path"
++	"slices"
+ 	"sort"
+ 	"strconv"
+ 	"strings"
+@@ -120,11 +123,16 @@ func (a *Attachment) v1JSON() map[string]any {
  	}
  }
  
@@ -555,12 +616,17 @@ index dbce836..c665569 100644
 +// InlineComment is a comment returned by v1's child/comment endpoint and, unless
 +// it is a footer comment, by v2's inline-comments.
  type InlineComment struct {
-+	// Location is "inline", "footer" or "resolved", as v1 gives it, or
-+	// "dangling" for the resolution status only v2 tells apart.
++	// Location is "inline" or "footer", as v1 gives it.
  	Location  string
  	MarkerRef string
  	Selection string
-@@ -264,6 +269,54 @@ func (s *Server) SetFailHeaders(h http.Header) {
++	// Resolution is the resolution status v2 gives, such as "resolved"; empty
++	// is "open".
++	Resolution string
+ }
+ 
+ // Folder is a Confluence folder. Folders are a Cloud-only, v2-only concept.
+@@ -264,6 +272,51 @@ func (s *Server) SetFailHeaders(h http.Header) {
  	s.failHeaders = h.Clone()
  }
  
@@ -582,34 +648,31 @@ index dbce836..c665569 100644
 +	`"message":"com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: ` +
 +	`This deprecated endpoint has been removed."}`
 +
-+// RemoveV1 makes the fake answer 410 to the v1 endpoints Cloud is removing:
-+// those its v1 API description no longer lists. The ones with no v2
-+// counterpart, such as uploading an attachment or adding a label, still work.
-+// It installs a FailFunc, so it and SetFail replace each other.
-+func (s *Server) RemoveV1() {
-+	s.SetFail(func(r *http.Request) (int, string, bool) {
-+		_, path, ok := strings.Cut(strings.TrimSuffix(r.URL.Path, "/"), "/rest/api/")
-+		return http.StatusGone, goneBody, ok && removedFromV1(r.Method, path)
-+	})
++// removedFromV1 are the requests mark makes to v1, below /rest/api/, that
++// Atlassian's description of Cloud's v1 API no longer lists.
++var removedFromV1 = []string{
++	"GET content", "POST content",
++	"GET content/[0-9]*", "PUT content/[0-9]*", "DELETE content/[0-9]*",
++	"GET content/*/child/page", "GET content/*/child/comment", "GET content/*/child/attachment",
++	"GET content/*/label",
++	"GET content/*/property", "POST content/*/property", "PUT content/*/property/*",
++	"GET space/*", "GET space/*/content/page",
 +}
 +
-+// removedFromV1 reports whether Cloud is removing method on path, which is
-+// relative to /rest/api/.
-+func removedFromV1(method, path string) bool {
-+	resource, rest, _ := strings.Cut(path, "/")
-+	id, sub, _ := strings.Cut(rest, "/")
++// RemoveV1 makes the fake answer 410 to the requests in removedFromV1, as Cloud
++// has started to. The v1 endpoints still listed, such as uploading an
++// attachment or adding a label, go on working. It installs a FailFunc, so it
++// and SetFail replace each other.
++func (s *Server) RemoveV1() {
++	s.SetFail(func(r *http.Request) (int, string, bool) {
++		_, endpoint, ok := strings.Cut(strings.TrimSuffix(r.URL.Path, "/"), "/rest/api/")
++		removed := ok && slices.ContainsFunc(removedFromV1, func(pattern string) bool {
++			matched, _ := path.Match(pattern, r.Method+" "+endpoint)
++			return matched
++		})
 +
-+	switch {
-+	case resource == "space":
-+		return method == http.MethodGet
-+	case resource != "content" || id == "archive":
-+		return false
-+	case sub == "child/attachment" || sub == "label":
-+		return method == http.MethodGet
-+	default:
-+		return sub == "" || sub == "child/page" || sub == "child/comment" ||
-+			sub == "property" || strings.HasPrefix(sub, "property/")
-+	}
++		return http.StatusGone, goneBody, removed
++	})
 +}
 +
  // Requests returns a copy of every request the fake has received, in order.
@@ -641,13 +704,12 @@ index dbce836..c665569 100644
  			case sub == "properties" || strings.HasPrefix(sub, "properties/"):
  				s.spaceProperties(w, r, collection, contentID, strings.TrimPrefix(strings.TrimPrefix(sub, "properties"), "/"))
  				return
-@@ -2984,6 +3045,49 @@ func (s *Server) attachmentsV2(w http.ResponseWriter, r *http.Request, collectio
+@@ -2984,6 +3045,48 @@ func (s *Server) attachmentsV2(w http.ResponseWriter, r *http.Request, collectio
  	writeJSON(w, http.StatusOK, map[string]any{"results": results, "_links": links})
  }
  
 +// inlineCommentsV2 serves the v2 inline comment listing, which leaves the footer
-+// comments out and names a comment's resolution status where v1 gives it a
-+// location.
++// comments out and gives each comment's resolution status.
 +func (s *Server) inlineCommentsV2(w http.ResponseWriter, r *http.Request, collection, pageID string) {
 +	if r.Method != http.MethodGet {
 +		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -668,8 +730,8 @@ index dbce836..c665569 100644
 +
 +	results := []map[string]any{}
 +	for _, c := range page {
-+		status := c.Location
-+		if status == "inline" {
++		status := c.Resolution
++		if status == "" {
 +			status = "open"
 +		}
 +		results = append(results, map[string]any{
@@ -722,7 +784,7 @@ index 6b68fec..fca3204 100644
  	}
  
 diff --git a/confluence/v2pages.go b/confluence/v2pages.go
-index 4439dec..610ad58 100644
+index 4439dec..12c96cd 100644
 --- a/confluence/v2pages.go
 +++ b/confluence/v2pages.go
 @@ -16,7 +16,8 @@ import (
@@ -785,7 +847,7 @@ index 4439dec..610ad58 100644
  		info.Links.Context = "/wiki"
  		info.Links.Download = attachment.DownloadLink
  
-@@ -790,6 +806,60 @@ func (api *API) getAttachmentsV2(ctx context.Context, pageID string) ([]Attachme
+@@ -790,6 +806,55 @@ func (api *API) getAttachmentsV2(ctx context.Context, pageID string) ([]Attachme
  	return attachments, nil
  }
  
@@ -793,16 +855,16 @@ index 4439dec..610ad58 100644
 +// for the inline comments alone and lists only the first of each thread. The
 +// replies share its marker, so nothing is missed.
 +//
-+// v2 gives a resolution status where v1 gives a location, and only an inline
-+// location has its marker put back. A resolved comment is left out of that, and
-+// so is a dangling one, whose text is no longer on the page.
++// Every one of them is given the location "inline", whatever its resolution
++// status. v1 says "inline" of a resolved comment as well, and its resolution
++// only when that is asked for, which mark never did: the marker of a resolved
++// comment is kept too. What v1 says of a dangling one is not verified.
 +//
 +// A 404 is a failure: read as a page without comments, it would have the
 +// update that follows drop them.
 +func (api *API) getInlineCommentsV2(ctx context.Context, pageID string) (*InlineComments, error) {
 +	type inlineCommentV2 struct {
-+		ResolutionStatus string `json:"resolutionStatus"`
-+		Properties       struct {
++		Properties struct {
 +			MarkerRef         string `json:"inlineMarkerRef"`
 +			OriginalSelection string `json:"inlineOriginalSelection"`
 +		} `json:"properties"`
@@ -818,14 +880,9 @@ index 4439dec..610ad58 100644
 +		ctx, api, []string{collection, pageID, "inline-comments"}, url.Values{"limit": {"250"}},
 +		"read inline comments of page "+pageID, false,
 +		func(comment inlineCommentV2) bool {
-+			location := "inline"
-+			if comment.ResolutionStatus == "resolved" || comment.ResolutionStatus == "dangling" {
-+				location = "resolved"
-+			}
-+
 +			all.Results = append(all.Results, InlineCommentResult{
 +				Extensions: InlineCommentExtensions{
-+					Location: location,
++					Location: "inline",
 +					InlineProperties: InlineCommentProperties{
 +						OriginalSelection: comment.Properties.OriginalSelection,
 +						MarkerRef:         comment.Properties.MarkerRef,
@@ -846,6 +903,37 @@ index 4439dec..610ad58 100644
  // getPageLabelsV2 is GetPageLabels against v2, which hands the label id over as
  // a number where v1 makes it a string.
  func (api *API) getPageLabelsV2(ctx context.Context, page *PageInfo, prefix string) (*LabelInfo, error) {
+diff --git a/docs/export.md b/docs/export.md
+index 6751b28..f77bc06 100644
+--- a/docs/export.md
++++ b/docs/export.md
+@@ -438,8 +438,10 @@ lookup, the first time it is linked. The sidebar of an article layout stays in
+ the body, between layout markers, rather than going in a header.
+ An edit a Cloud app made, such as Automation for Confluence's, has the author
+ `process:<account id>`, since OKF's consumers trust `human:` as a person's
+-work; through the `api.atlassian.com` gateway Confluence does not say which
+-accounts are apps, so there every author is `human:`.
++work. Mark can only tell where it reads the page from the v1 API: through the
++`api.atlassian.com` gateway, and on a site's own `atlassian.net` URL, it reads
++the v2 API, which does not say which accounts are apps, so there every author
++is `human:`.
+ `-o index.md` and `-o log.md` are refused, since OKF reserves those names.
+ 
+ With `--recursive` the directory is an OKF bundle:
+diff --git a/export/okf.go b/export/okf.go
+index 219cfa2..d67e929 100644
+--- a/export/okf.go
++++ b/export/okf.go
+@@ -156,7 +156,8 @@ func okfTime(value string) string {
+ // human:<username> on Server and Data Center, human:<accountId> on Cloud,
+ // which has no usernames, and process:<accountId> for a Cloud app, since
+ // consumers trust human: as hand-authored. v2 gives only the author's id, so
+-// through the gateway an app's edit still reads as human.
++// where the page is read from it -- through the gateway and on a Cloud site's
++// own URL -- an app's edit still reads as human.
+ func okfActor(user *confluence.User) string {
+ 	if user == nil {
+ 		return ""
 -- 
 2.53.0
 

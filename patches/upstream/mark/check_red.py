@@ -20,6 +20,9 @@ CALLS = [
     "update_a_page",
 ]
 EXPECT = {"TestPublishToACloudSite": "gone", "TestInlineCommentsNotFoundIsAnError": "fail"}
+EXPECT |= {name: "gone" for name in (
+    "TestCloudSiteUpdateStoresThePageWidth", "TestCloudSiteUpdateRetriesAStaleVersion",
+    "TestCloudSiteCreateNamesTheTrashedPageHoldingTheTitle")}
 EXPECT |= {f"TestCloudSiteContentCallsUseV2/{call}": "gone" for call in CALLS}
 EXPECT |= {f"TestDataCenterContentCallsStayOnV1/{call}": "pass" for call in CALLS}
 EXPECT |= {f"TestInlineCommentsThroughV2/{base}/{kind}": "gone"
