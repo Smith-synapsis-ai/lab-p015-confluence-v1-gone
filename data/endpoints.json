@@ -5,6 +5,7 @@
   "mcp1990": {"name": "mcp-atlassian 1990", "url": "https://github.com/sooperset/mcp-atlassian/issues/1990", "date": "2026-12-22", "how": "API token, site address"},
   "cme383": {"name": "confluence-markdown-exporter 383", "url": "https://github.com/Spenhouet/confluence-markdown-exporter/issues/383", "date": "2026-12-22", "how": "API token, site address"},
   "mark1342": {"name": "mark 1342", "url": "https://github.com/kovetskiy/mark/issues/1342", "date": "2026-12-22", "how": "API token, site address"},
+  "mcp02411": {"name": "mcp-atlassian 0.24.11, release notes", "url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11", "date": "2026-12-23", "how": "API token and OAuth"},
   "mark1342gw": {"name": "mark 1342", "url": "https://github.com/kovetskiy/mark/issues/1342", "date": "2026-12-22", "how": "API token, api.atlassian.com"},
   "mark1342c": {"name": "mark 1342, a user's comment", "url": "https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609", "date": "2026-12-23", "how": "classic API token, api.atlassian.com"},
   "onyx20283": {"name": "onyx 20283", "url": "https://github.com/onyx-dot-app/onyx/pull/20283", "date": "2026-12-22", "how": "API token"},
@@ -36,9 +37,9 @@
   {"old": "GET /space/{key}", "path": "/wiki/rest/api/space/{spaceKey}", "method": "GET", "new": ["GET /spaces"], "note": "Use /spaces?keys=KEY. /spaces/{id} wants the number: with a key, a real site answered 400, “Expected type is long.”", "gone": ["mark1342c", "cme383", "onyx20283", "atlcli4", "tf43", "cli296", "mcp1598"], "works": ["openmrs"]}
  ],
  "stay": [
-  {"old": "GET /search and GET /content/search", "path": "/wiki/rest/api/content/search", "method": "GET", "note": "CQL search. We found no CQL search in the v2 description.", "works": ["mcp1990", "atlcli4", "elitea8022", "cli296", "mcp1598", "openmrs", "mark1342c"]},
-  {"old": "POST or PUT /content/{id}/child/attachment", "path": "/wiki/rest/api/content/{id}/child/attachment", "method": "PUT", "note": "Attachment upload. v2 can list and delete attachments, not create them.", "works": ["atlcli4", "cai4"]},
-  {"old": "POST or DELETE /content/{id}/label", "path": "/wiki/rest/api/content/{id}/label", "method": "POST", "note": "Add or remove a label. In v2, labels on a page are read-only.", "works": ["atlcli4"]},
+  {"old": "GET /search and GET /content/search", "path": "/wiki/rest/api/content/search", "method": "GET", "note": "CQL search. We found no CQL search in the v2 description.", "works": ["mcp1990", "atlcli4", "elitea8022", "cli296", "mcp1598", "openmrs", "mark1342c", "mcp02411"]},
+  {"old": "POST or PUT /content/{id}/child/attachment", "path": "/wiki/rest/api/content/{id}/child/attachment", "method": "PUT", "note": "Attachment upload. v2 can list and delete attachments, not create them.", "works": ["atlcli4", "cai4", "mcp02411"]},
+  {"old": "POST or DELETE /content/{id}/label", "path": "/wiki/rest/api/content/{id}/label", "method": "POST", "note": "Add or remove a label. In v2, labels on a page are read-only.", "works": ["atlcli4", "mcp02411"]},
   {"old": "GET /user/current", "path": "/wiki/rest/api/user/current", "method": "GET", "note": "Who am I.", "works": ["elitea8022", "mcp1598"]},
   {"old": "/content/{id}/restriction", "path": "/wiki/rest/api/content/{id}/restriction", "method": "GET", "note": "Still there, but Atlassian removes the content restriction calls on 15 June 2027.", "works": ["atlcli4", "mark1342c"]}
  ]

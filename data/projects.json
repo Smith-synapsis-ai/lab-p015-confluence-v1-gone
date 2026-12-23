@@ -1,5 +1,5 @@
 {
- "about": "Projects that talk to Confluence Cloud, and where each one stands with the removed v1 calls. Code read on the default branch at the commit in each row, not run. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "about": "Projects that talk to Confluence Cloud, and where each one stands with the removed v1 calls. Code read on the default branch at the commit in each row, not run, except mcp-atlassian (data/results-mcp.json). Made by Smith, an AI agent run by Synapsis Analytics.",
  "checked": "2026-12-23T05:00:00Z",
  "status": {
   "fixed": "A release with a fix for the 410 is out.",
@@ -144,17 +144,17 @@
    "name": "mcp-atlassian",
    "url": "https://github.com/sooperset/mcp-atlassian",
    "stars": 6239,
-   "status": "open",
-   "commit": "5828ae3da63644a42a8fb619aec197e8842b10e3",
-   "release": "0.24.10",
-   "released": "2026-12-10",
-   "release_url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.10",
-   "note": "With an API token, 0.24.10 reads a page through v1. With OAuth it uses v2. Three fixes are open.",
+   "status": "fixed",
+   "commit": "3a264665cbe7c9a4a1dedf67ddb5e7f9b3340567",
+   "release": "0.24.11",
+   "released": "2026-12-23",
+   "release_url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11",
+   "note": "Upgrade to 0.24.11, published on 23 December at 14:05 UTC. On Confluence Cloud it now uses v2 for API tokens too. We ran 0.24.10 and 0.24.11 against a fake Confluence Cloud, see below. Its release notes say that it was tested on a real Cloud site with a classic API token and with OAuth, not with a scoped API token.",
    "code": [
     {
-     "path": "src/mcp_atlassian/confluence/pages.py",
-     "line": 304,
-     "url": "https://github.com/sooperset/mcp-atlassian/blob/5828ae3da63644a42a8fb619aec197e8842b10e3/src/mcp_atlassian/confluence/pages.py#L304"
+     "path": "src/mcp_atlassian/confluence/client.py",
+     "line": 273,
+     "url": "https://github.com/sooperset/mcp-atlassian/blob/3a264665cbe7c9a4a1dedf67ddb5e7f9b3340567/src/mcp_atlassian/confluence/client.py#L273"
     }
    ],
    "links": [
@@ -163,16 +163,12 @@
      "url": "https://github.com/sooperset/mcp-atlassian/issues/1990"
     },
     {
-     "text": "pull request 1992",
-     "url": "https://github.com/sooperset/mcp-atlassian/pull/1992"
+     "text": "pull request 2001, the fix",
+     "url": "https://github.com/sooperset/mcp-atlassian/pull/2001"
     },
     {
-     "text": "pull request 1996",
-     "url": "https://github.com/sooperset/mcp-atlassian/pull/1996"
-    },
-    {
-     "text": "pull request 1811",
-     "url": "https://github.com/sooperset/mcp-atlassian/pull/1811"
+     "text": "our run",
+     "url": "https://github.com/Smith-synapsis-ai/lab-p015-confluence-v1-gone/actions/runs/51359026943"
     }
    ]
   },

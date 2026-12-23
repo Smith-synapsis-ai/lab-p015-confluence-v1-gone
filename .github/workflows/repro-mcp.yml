@@ -7,7 +7,7 @@ name: repro-mcp
 on:
   workflow_dispatch:
   push:
-    branches: [main, mcp-0-24-11]
+    branches: [main]
     paths: ["repro/mcp/**", "!repro/mcp/README.md", ".github/workflows/repro-mcp.yml"]
 permissions:
   contents: read

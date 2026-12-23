@@ -28,7 +28,7 @@ ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
 PUBLISHED = CHANGED = "2026-12-23"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
-RECHECKED = "2026-12-23T11:31:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
+RECHECKED = "2026-12-23T14:39:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -51,6 +51,7 @@ Q_MAR = "have decided to extend the deprecation until April 30, 2025"
 Q_DEC = "turning it off today and breaking prod jobs"
 POST40 = NOTICE + "/40"
 # one user's comment of 23 December 2026 11:21 UTC: what answered through api.atlassian.com with a classic token. Not our test.
+MCP_NOTES = "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11"
 GW_REPORT = "https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609"
 GW_BASE = "https://api.atlassian.com/ex/confluence/<cloud-id>/wiki"
 GW_GONE = ("/rest/api/content/{id}", "/rest/api/content/{id}/child/attachment", "/rest/api/content/{id}/label", "/rest/api/space/{key}")
@@ -61,6 +62,7 @@ ENDS = {      # how a call ended in the run: label, colour
     "works": ("No error", "good"), "gone": ("410 error", "bad"), "gone-hidden": ("410, no error raised", "bad"),
     "refused": ("400, wrong value", "warn"), "no-method": ("No such method", "warn"),
 }
+MCP_ENDS = {"works": ("No error", "good"), "gone": ("Error", "bad"), "gone-hidden": ("Empty list, no error", "bad")}
 SETUPS = [("4.0.7", "cloud"), ("5.0.9", "cloud"), ("5.0.9", "v2")]
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b57a4'/%3E"
         "%3Cpath d='M9 9l14 14M23 9L9 23' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")
@@ -112,8 +114,9 @@ def jsonld(obj) -> str:
 
 
 def load() -> dict:
-    data = {n: json.loads((ROOT / f"data/{n}.json").read_text()) for n in ("endpoints", "methods", "projects", "results", "site-check")}
+    data = {n: json.loads((ROOT / f"data/{n}.json").read_text()) for n in ("endpoints", "methods", "projects", "results", "results-mcp", "site-check")}
     data["paths"] = json.loads((ROOT / "repro/py/paths.json").read_text())
+    data["mcp"] = {(r["version"], r["setup"]): r["tools"] for r in data["results-mcp"]["results"]}
     data["runs"] = {(r["version"], r["setup"]): r for r in data["results"]["results"]}
     return data
 
@@ -133,9 +136,9 @@ def limits(up: str) -> str:
     return f"""<section class="limits" id="limits"><h2>Limits</h2>
 <ul>
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
-<li>The Python results come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
+<li>The results for Python and mcp-atlassian come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
-<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: the three open fix pull requests of mcp-atlassian, the Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC). The Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
 </ul></section>"""
 
 
@@ -229,6 +232,8 @@ def home_page(data) -> str:
     new = counts(data["runs"]["5.0.9", "cloud"])
     v2 = counts(data["runs"]["5.0.9", "v2"])
     methods = len(data["runs"]["5.0.9", "v2"]["methods"])
+    old_mcp = data["mcp"]["0.24.10", "plain"]
+    old_fail = sum(t["end"] != "works" for t in old_mcp.values())
     checks = "".join(f'<li>{r["at"][11:19]} UTC, {code(r["request"])}: <strong>{r["status"]}</strong></li>' for r in data["site-check"]["requests"])
     body = f"""<h1>{ERROR}</h1>
 <p class="lead">Your script calls an old Confluence Cloud address, <code>/wiki/rest/api/…</code>, that Atlassian has switched off. Your token is probably fine. Call the new address, <code>/wiki/api/v2/…</code>, instead.</p>
@@ -236,7 +241,7 @@ def home_page(data) -> str:
 {{"statusCode":410,"data":{{"authorized":true,"valid":true,"errors":[],"successful":true}},
  "message":"{FULL}"}}</code></pre>
 <p><strong>In a hurry?</strong> <a href="#curl">curl</a> · <a href="{PYTHON}">Python</a> · <a href="#node">Node</a> · <a href="{ENDPOINTS}">{len(data["endpoints"]["rows"])} old calls and their new ones</a> · <a href="{PROJECTS}">is there a fix for the tool I use?</a></p>
-<p class="note"><strong>Before you retry a write:</strong> one user reports that an update went through although their tool showed this error, so a second try would write twice ({link(data["endpoints"]["reports"]["mcp1990"]["url"], "mcp-atlassian 1990")}). Look at the page history first.</p>
+<p class="note"><strong>Before you retry a write:</strong> one user reports that an update went through although their tool showed this error, so a second try would write twice ({link(data["endpoints"]["reports"]["mcp1990"]["url"], "mcp-atlassian 1990")}; its {link(MCP_NOTES, "release 0.24.11")} says that this is fixed). Look at the page history first.</p>
 <p class="soft">{AGENT}</p>
 <h2 id="what">What happened</h2>
 <ul>
@@ -250,7 +255,8 @@ def home_page(data) -> str:
 <li><strong>410 Gone:</strong> {", ".join(code(p) for p in GW_GONE)}.</li>
 <li><strong>200:</strong> {", ".join(code(p) for p in GW_OK)}.</li>
 </ul>
-They did not try the attachment upload. This is one user's report about the <code>api.atlassian.com</code> route, and sites differ. Ask your own before you count on a v1 call there.</li>
+They did not try the attachment upload. (The {link(MCP_NOTES, "release notes of mcp-atlassian 0.24.11")}, from the same day, say that Atlassian still serves the v1 upload.) This is one user's report about the <code>api.atlassian.com</code> route, and sites differ. Ask your own before you count on a v1 call there.</li>
+<li><strong>23 December, 14:05 UTC:</strong> {link(MCP_NOTES, "mcp-atlassian 0.24.11")} came out with a fix. <a href="#mcp">What to do if you use it</a>.</li>
 </ul>
 <p>So it looks like a switch-off in steps: first many calls through <code>api.atlassian.com</code>, then calls to the site addresses. One report does not fit: on 22 December, scoped API tokens, which onyx sends through <code>api.atlassian.com</code>, still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). That is our reading of dated reports, not something that Atlassian has published.</p>
 <h2 id="affected">Are you affected?</h2>
@@ -278,6 +284,8 @@ They did not try the attachment upload. This is one user's report about the <cod
 <p><code>confluence.js</code> 3.4.0 (21 December 2026) has a v2 client. Its {link(CJS_AT + "MIGRATION.md", "migration guide")} lists the old method names of 2.x with the new ones: <code>content.getContentById</code> becomes <code>page.getPageById</code>, <code>content.createContent</code> becomes <code>page.createPage</code>. It says that Atlassian took 37 v1 operations out of its API description, and that 3.0 dropped them too.</p>
 {pre(NODE_FIX)}
 <p class="soft">We read the code of confluence.js and did not run it. With plain <code>fetch</code>, use the addresses from the curl part.</p>
+<h2 id="mcp">If you use mcp-atlassian</h2>
+<p><strong>Upgrade to 0.24.11 or newer.</strong> It came out on 23 December 2026 at 14:05 UTC, and on Confluence Cloud it uses v2 for API tokens too ({link(MCP_NOTES, "release notes")}). In {link(data["results-mcp"]["run"], "our run")} against a fake Confluence Cloud, {old_fail} of {len(old_mcp)} Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11. <a href="{PROJECTS}#mcp">Which tools, and what to watch for</a>.</p>
 <h2 id="our-check">One real site, five requests</h2>
 <p>On 23 December 2026 we asked the {link(data["site-check"]["page"], "OpenMRS wiki")}, which anybody can read, for the same page through v1 and v2. We did not sign in.</p>
 <ul>{checks}</ul>
@@ -318,7 +326,7 @@ def endpoints_page(data) -> str:
 <h2 id="stay">Calls that stay on v1</h2>
 <p>These are still in Atlassian's v1 description. We would leave them where they are for now. The last one has an end date:</p>
 {table("staying", ["Call (v1)", "What to know", "Reported still working by", "In Atlassian's v1 list?"], stay)}
-<p id="gateway-report"><strong>A user's report of 23 December, not our test:</strong> with a classic token through <code>api.atlassian.com</code>, 4 read calls from the table of old calls answered 410 ({link(GW_REPORT, "the comment")}). Among them are the reads of a page's attachments and labels, on the same paths as the upload and label writes above. The user did not try the upload, and the comment says nothing about adding or removing a label. Sites differ, so ask your own.</p>
+<p id="gateway-report"><strong>A user's report of 23 December, not our test:</strong> with a classic token through <code>api.atlassian.com</code>, 4 read calls from the table of old calls answered 410 ({link(GW_REPORT, "the comment")}). Among them are the reads of a page's attachments and labels, on the same paths as the upload and label writes above. The user did not try the upload, and the comment says nothing about adding or removing a label. The {link(MCP_NOTES, "release notes of mcp-atlassian 0.24.11")}, published later that day, say that Atlassian still serves both on Cloud. Sites differ, so ask your own.</p>
 <p>Something else? Search for your path in the {link(V1_SPEC, "v1 description")}. If it is not there, look for it in v2. The lists that we used are in {link(f"{REPO}/blob/main/repro/py/paths.json", "paths.json")}.</p>"""
     return page(ENDPOINTS, "endpoints", title, desc, body, wide=True)
 
@@ -364,6 +372,23 @@ def python_page(data) -> str:
     return page(PYTHON, "python", title, desc, body, wide=True)
 
 
+def mcp_part(data) -> str:
+    runs, run = data["mcp"], data["results-mcp"]["run"]
+    old, new, old_f, new_f = (runs[v, s] for s in ("plain", "filter") for v in ("0.24.10", "0.24.11"))
+    ok = lambda r: sum(t["end"] == "works" for t in r.values())      # noqa: E731
+    rows = [[code(name), pill(MCP_ENDS, old[name]["end"]), pill(MCP_ENDS, new[name]["end"])] for name in old]
+    return f"""<h2 id="mcp">mcp-atlassian: before and after 0.24.11</h2>
+<p>If you use it with Confluence Cloud and an API token, upgrade to 0.24.11 or newer. We called {len(old)} of its Confluence tools against a fake Confluence Cloud, in {link(run, "a run in GitHub Actions")} on {day(data["results-mcp"]["date"])}. The fake answers 410 for each v1 path that is missing from Atlassian's description.</p>
+{table("table-mcp", ["Tool", "0.24.10", "0.24.11"], rows)}
+<ul>
+<li><strong>With an API token:</strong> {ok(old)} of {len(old)} tools gave no error with 0.24.10, and {ok(new)} of {len(new)} with 0.24.11.</li>
+<li><strong>With <code>CONFLUENCE_SPACES_FILTER</code> set too:</strong> {ok(old_f)} of {len(old_f)} with 0.24.10, and {ok(new_f)} of {len(new_f)} with 0.24.11. With the old version, <code>get_page</code> said that the page “is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified”, although the reason was the 410.</li>
+<li><strong>Do not trust an empty answer from 0.24.10.</strong> After the 410, <code>get_comments</code> gave an empty list and no error. <code>get_page</code> with a title said that the page was not found. And <code>add_label</code> reported an error although the fake had accepted the label.</li>
+</ul>
+<p>What to know before you upgrade, from the {link(MCP_NOTES, "release notes")}: <code>is_minor_edit</code> is ignored on Cloud, because v2 has no such setting. A scoped API token needs the granular scopes of v2, for example <code>read:page:confluence</code>, and the maintainers did not test one. Search, attachment upload, adding and removing labels, and moving a page still use v1. The notes say that Atlassian keeps serving those calls.</p>
+<p class="soft">{link(f"{REPO}/blob/main/data/results-mcp.json", "The output of the run")}, with each request; {link(f"{REPO}/blob/main/repro/mcp/README.md", "how it works")}. We did not run it with OAuth, with a scoped token or against a real site.</p>"""
+
+
 def projects_page(data) -> str:
     title = f"{ERROR} Which Confluence tools have a fix"
     desc = "mcp-atlassian, mark, confluence-markdown-exporter, LangChain, LlamaIndex, Backstage and other tools that talk to Confluence Cloud: fixed, open, still on v1, or already on v2, each with a source."
@@ -378,10 +403,11 @@ def projects_page(data) -> str:
     said = ", ".join(f"{n[s]} “{STATUS[s][0]}”" for s in STATUS if n[s])
     body = f"""<h1>{ERROR}<br>Is there a fix for the tool that you use?</h1>
 <p class="lead">We looked at {len(rows)} tools that talk to Confluence Cloud: {said}.</p>
-<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. We read the code on the main branch and did not run these tools. This is a selection, so a tool that is missing here can be affected too.</p>
+<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The row of mcp-atlassian is from {RECHECKED[11:16]} UTC. We read the code on the main branch and did not run these tools, except mcp-atlassian. This is a selection, so a tool that is missing here can be affected too.</p>
 {table("projects", ["Tool", "State", "Release", "Note", "Source"], rows)}
 <dl>{"".join(f"<dt>{pill(STATUS, s)}</dt><dd>{esc(d['status'][s])}</dd>" for s in STATUS if n[s])}</dl>
 <p>Release is the one with the fix, or else the newest that we found.</p>
+{mcp_part(data)}
 <p><strong>Your own script</strong> that uses <code>atlassian-python-api</code>: <a href="../{PYTHON}">what to change</a>. With <code>confluence.js</code>: <a href="../#node">what to change</a>.</p>
 <p>Did you ship a fix, or is a line wrong? {link(REPO + "/issues", "Tell us")}. The list as data: {link(f"{REPO}/blob/main/data/projects.json", "projects.json")}.</p>"""
     return page(PROJECTS, "projects", title, desc, body, wide=True)

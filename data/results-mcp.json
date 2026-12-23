@@ -1,0 +1,628 @@
+{
+ "about": "Output of repro/mcp/run.py in GitHub Actions, unchanged. A simulation with a fake Confluence Cloud, not a real site. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "run": "https://github.com/Smith-synapsis-ai/lab-p015-confluence-v1-gone/actions/runs/51359026943",
+ "commit": "d5cd97971747cee3a00c3fb73477578f3499bc7a",
+ "date": "2026-12-23",
+ "results": [
+  {
+   "package": "mcp-atlassian",
+   "version": "0.24.10",
+   "setup": "plain",
+   "fake": {
+    "GET /rest/api/content/101": 410,
+    "GET /rest/api/space/DOC": 410,
+    "GET /rest/api/content/101/label": 410,
+    "POST /rest/api/content/101/label": 200,
+    "GET /rest/api/search": 200,
+    "GET /api/v2/pages/101": 200,
+    "GET /api/v2/no-such-path": 404
+   },
+   "start": [],
+   "tools": {
+    "get_page": {
+     "end": "gone",
+     "answer": "{ \"error\": \"Failed to retrieve page by ID '101': com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.\" }",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_page, by title": {
+     "end": "gone",
+     "answer": "{ \"error\": \"Page with title 'Title' not found in space 'DOC'.\" }",
+     "requests": [
+      "GET /wiki/rest/api/content 410"
+     ]
+    },
+    "get_page_children": {
+     "end": "works",
+     "answer": "{ \"parent_id\": \"101\", \"count\": 1, \"limit_requested\": 25, \"start_requested\": 0, \"results\": [ { \"id\": \"102\", \"title\": \"Child\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/102\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"version\": 7, \"",
+     "requests": [
+      "GET /wiki/api/v2/pages/101/direct-children 200",
+      "GET /wiki/api/v2/spaces/5 200"
+     ]
+    },
+    "get_space_page_tree": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_space_page_tree': com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content 410"
+     ]
+    },
+    "get_page_history": {
+     "end": "gone",
+     "answer": "{ \"error\": \"Failed to get page history: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.\", \"page_id\": \"101\", \"version\": 6 }",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "create_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'create_page': Failed to create page 'New' in space DOC: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "POST /wiki/rest/api/content 410"
+     ]
+    },
+    "update_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'update_page': Failed to update page 101: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "delete_page": {
+     "end": "gone",
+     "answer": "{ \"success\": false, \"message\": \"Error deleting page 101\", \"error\": \"Failed to delete page 101: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.\" }",
+     "requests": [
+      "DELETE /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_comments": {
+     "end": "gone-hidden",
+     "answer": "[]",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "add_comment": {
+     "end": "gone",
+     "answer": "{ \"success\": false, \"message\": \"Unable to add comment to page 101. API request completed but comment creation unsuccessful.\" }",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_labels": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_labels': Failed fetching labels from page 101: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/101/label 410"
+     ]
+    },
+    "add_label": {
+     "end": "gone",
+     "answer": "Error calling tool 'add_label': Failed to add label 'team' to page 101: Failed fetching labels from page 101: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "POST /wiki/rest/api/content/101/label 200",
+      "GET /wiki/rest/api/content/101/label 410"
+     ]
+    },
+    "get_attachments": {
+     "end": "gone",
+     "answer": "{ \"success\": false, \"error\": \"com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.\" }",
+     "requests": [
+      "GET /wiki/rest/api/content/101/child/attachment 410"
+     ]
+    },
+    "upload_attachment": {
+     "end": "works",
+     "answer": "{ \"message\": \"Attachment uploaded successfully\", \"attachment\": { \"success\": true, \"content_id\": \"101\", \"filename\": \"n.txt\", \"size\": 5, \"id\": \"att201\" } }",
+     "requests": [
+      "POST /wiki/rest/api/content/101/child/attachment 200"
+     ]
+    },
+    "search": {
+     "end": "works",
+     "answer": "[ { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"attachments\": [], \"content\": { \"value\": \"Hello\", \"format\": \"view\" } } ]",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "move_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'move_page': com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content/102 410"
+     ]
+    }
+   }
+  },
+  {
+   "package": "mcp-atlassian",
+   "version": "0.24.10",
+   "setup": "filter",
+   "fake": {
+    "GET /rest/api/content/101": 410,
+    "GET /rest/api/space/DOC": 410,
+    "GET /rest/api/content/101/label": 410,
+    "POST /rest/api/content/101/label": 200,
+    "GET /rest/api/search": 200,
+    "GET /api/v2/pages/101": 200,
+    "GET /api/v2/no-such-path": 404
+   },
+   "start": [],
+   "tools": {
+    "get_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_page': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_page, by title": {
+     "end": "gone",
+     "answer": "{ \"error\": \"Page with title 'Title' not found in space 'DOC'.\" }",
+     "requests": [
+      "GET /wiki/rest/api/content 410"
+     ]
+    },
+    "get_page_children": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_page_children': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_space_page_tree": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_space_page_tree': com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "GET /wiki/rest/api/content 410"
+     ]
+    },
+    "get_page_history": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_page_history': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "create_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'create_page': Failed to create page 'New' in space DOC: com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed.",
+     "requests": [
+      "POST /wiki/rest/api/content 410"
+     ]
+    },
+    "update_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'update_page': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "delete_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'delete_page': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_comments": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_comments': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "add_comment": {
+     "end": "gone",
+     "answer": "Error calling tool 'add_comment': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_labels": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_labels': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "add_label": {
+     "end": "gone",
+     "answer": "Error calling tool 'add_label': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "get_attachments": {
+     "end": "gone",
+     "answer": "Error calling tool 'get_attachments': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "upload_attachment": {
+     "end": "gone",
+     "answer": "Error calling tool 'upload_attachment': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    },
+    "search": {
+     "end": "works",
+     "answer": "[ { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"attachments\": [], \"content\": { \"value\": \"Hello\", \"format\": \"view\" } } ]",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "move_page": {
+     "end": "gone",
+     "answer": "Error calling tool 'move_page': Confluence content '101' is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified.",
+     "requests": [
+      "GET /wiki/rest/api/content/101 410"
+     ]
+    }
+   }
+  },
+  {
+   "package": "mcp-atlassian",
+   "version": "0.24.11",
+   "setup": "plain",
+   "fake": {
+    "GET /rest/api/content/101": 410,
+    "GET /rest/api/space/DOC": 410,
+    "GET /rest/api/content/101/label": 410,
+    "POST /rest/api/content/101/label": 200,
+    "GET /rest/api/search": 200,
+    "GET /api/v2/pages/101": 200,
+    "GET /api/v2/no-such-path": 404
+   },
+   "start": [],
+   "tools": {
+    "get_page": {
+     "end": "works",
+     "answer": "{ \"metadata\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 7, \"version_author\":",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "get_page, by title": {
+     "end": "works",
+     "answer": "{ \"metadata\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 7, \"version_author\":",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "get_page_children": {
+     "end": "works",
+     "answer": "{ \"parent_id\": \"101\", \"count\": 1, \"limit_requested\": 25, \"start_requested\": 0, \"results\": [ { \"id\": \"102\", \"title\": \"Child\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/102\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"version\": 7, \"",
+     "requests": [
+      "GET /wiki/api/v2/pages/101/direct-children 200",
+      "GET /wiki/api/v2/spaces/5 200"
+     ]
+    },
+    "get_space_page_tree": {
+     "end": "works",
+     "answer": "{ \"space_key\": \"DOC\", \"total_pages\": 1, \"has_more\": false, \"pages\": [ { \"id\": \"101\", \"title\": \"Title\", \"parent_id\": \"100\", \"position\": null, \"depth\": 0 } ] }",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/spaces/5/pages 200"
+     ]
+    },
+    "get_page_history": {
+     "end": "works",
+     "answer": "{ \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 6, \"version_author\": \"a1\", \"versio",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "create_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page created successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "POST /wiki/api/v2/pages 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "update_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page updated successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "PUT /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "delete_page": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"message\": \"Page 101 deleted successfully\" }",
+     "requests": [
+      "DELETE /wiki/api/v2/pages/101 204"
+     ]
+    },
+    "get_comments": {
+     "end": "works",
+     "answer": "[ { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\": \"Re: Title\", \"location\": \"footer\" }, { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\":",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/footer-comments 200",
+      "GET /wiki/api/v2/footer-comments/301/children 200",
+      "GET /wiki/api/v2/pages/101/inline-comments 200",
+      "GET /wiki/api/v2/inline-comments/301/children 200"
+     ]
+    },
+    "add_comment": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"message\": \"Comment added successfully\", \"comment\": { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\": \"Re: Title\", \"location\": \"footer\" } }",
+     "requests": [
+      "POST /wiki/api/v2/footer-comments 200"
+     ]
+    },
+    "get_labels": {
+     "end": "works",
+     "answer": "[ { \"id\": \"401\", \"name\": \"team\", \"prefix\": \"global\", \"label\": \"team\" } ]",
+     "requests": [
+      "GET /wiki/api/v2/pages/101/labels 200"
+     ]
+    },
+    "add_label": {
+     "end": "works",
+     "answer": "[ { \"id\": \"401\", \"name\": \"team\", \"prefix\": \"global\", \"label\": \"team\" } ]",
+     "requests": [
+      "POST /wiki/rest/api/content/101/label 200",
+      "GET /wiki/api/v2/pages/101/labels 200"
+     ]
+    },
+    "get_attachments": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"content_id\": \"101\", \"attachments\": [ { \"id\": \"att201\", \"type\": \"attachment\", \"status\": \"current\", \"title\": \"n.txt\", \"metadata\": { \"mediaType\": \"text/plain\", \"comment\": null }, \"extensions\": { \"fileSize\": 5, \"mediaType\": \"text/plain\" }, \"version\": { \"number\": 7, \"message\": \"\", \"cr",
+     "requests": [
+      "GET /wiki/api/v2/pages/101/attachments 200"
+     ]
+    },
+    "upload_attachment": {
+     "end": "works",
+     "answer": "{ \"message\": \"Attachment uploaded successfully\", \"attachment\": { \"success\": true, \"content_id\": \"101\", \"filename\": \"n.txt\", \"size\": 5, \"id\": \"att201\" } }",
+     "requests": [
+      "POST /wiki/rest/api/content/101/child/attachment 200"
+     ]
+    },
+    "search": {
+     "end": "works",
+     "answer": "[ { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"attachments\": [], \"content\": { \"value\": \"Hello\", \"format\": \"view\" } } ]",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "move_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page moved successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1",
+     "requests": [
+      "PUT /wiki/rest/api/content/101/move/append/102 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    }
+   }
+  },
+  {
+   "package": "mcp-atlassian",
+   "version": "0.24.11",
+   "setup": "filter",
+   "fake": {
+    "GET /rest/api/content/101": 410,
+    "GET /rest/api/space/DOC": 410,
+    "GET /rest/api/content/101/label": 410,
+    "POST /rest/api/content/101/label": 200,
+    "GET /rest/api/search": 200,
+    "GET /api/v2/pages/101": 200,
+    "GET /api/v2/no-such-path": 404
+   },
+   "start": [],
+   "tools": {
+    "get_page": {
+     "end": "works",
+     "answer": "{ \"metadata\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 7, \"version_author\":",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "get_page, by title": {
+     "end": "works",
+     "answer": "{ \"metadata\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 7, \"version_author\":",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/pages 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "get_page_children": {
+     "end": "works",
+     "answer": "{ \"parent_id\": \"101\", \"count\": 1, \"limit_requested\": 25, \"start_requested\": 0, \"results\": [ { \"id\": \"102\", \"title\": \"Child\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/102\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"version\": 7, \"",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/direct-children 200",
+      "GET /wiki/api/v2/spaces/5 200"
+     ]
+    },
+    "get_space_page_tree": {
+     "end": "works",
+     "answer": "{ \"space_key\": \"DOC\", \"total_pages\": 1, \"has_more\": false, \"pages\": [ { \"id\": \"101\", \"title\": \"Title\", \"parent_id\": \"100\", \"position\": null, \"depth\": 0 } ] }",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "GET /wiki/api/v2/spaces/5/pages 200"
+     ]
+    },
+    "get_page_history": {
+     "end": "works",
+     "answer": "{ \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1\", \"version\": 6, \"version_author\": \"a1\", \"versio",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "create_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page created successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"",
+     "requests": [
+      "GET /wiki/api/v2/spaces 200",
+      "POST /wiki/api/v2/pages 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "update_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page updated successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "PUT /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    },
+    "delete_page": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"message\": \"Page 101 deleted successfully\" }",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "DELETE /wiki/api/v2/pages/101 204"
+     ]
+    },
+    "get_comments": {
+     "end": "works",
+     "answer": "[ { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\": \"Re: Title\", \"location\": \"footer\" }, { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\":",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/footer-comments 200",
+      "GET /wiki/api/v2/footer-comments/301/children 200",
+      "GET /wiki/api/v2/pages/101/inline-comments 200",
+      "GET /wiki/api/v2/inline-comments/301/children 200"
+     ]
+    },
+    "add_comment": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"message\": \"Comment added successfully\", \"comment\": { \"id\": \"301\", \"body\": \"Hello from the page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"title\": \"Re: Title\", \"location\": \"footer\" } }",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "POST /wiki/api/v2/footer-comments 200"
+     ]
+    },
+    "get_labels": {
+     "end": "works",
+     "answer": "[ { \"id\": \"401\", \"name\": \"team\", \"prefix\": \"global\", \"label\": \"team\" } ]",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/labels 200"
+     ]
+    },
+    "add_label": {
+     "end": "works",
+     "answer": "[ { \"id\": \"401\", \"name\": \"team\", \"prefix\": \"global\", \"label\": \"team\" } ]",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "POST /wiki/rest/api/content/101/label 200",
+      "GET /wiki/api/v2/pages/101/labels 200"
+     ]
+    },
+    "get_attachments": {
+     "end": "works",
+     "answer": "{ \"success\": true, \"content_id\": \"101\", \"attachments\": [ { \"id\": \"att201\", \"type\": \"attachment\", \"status\": \"current\", \"title\": \"n.txt\", \"metadata\": { \"mediaType\": \"text/plain\", \"comment\": null }, \"extensions\": { \"fileSize\": 5, \"mediaType\": \"text/plain\" }, \"version\": { \"number\": 7, \"message\": \"\", \"cr",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200"
+     ]
+    },
+    "upload_attachment": {
+     "end": "works",
+     "answer": "{ \"message\": \"Attachment uploaded successfully\", \"attachment\": { \"success\": true, \"content_id\": \"101\", \"filename\": \"n.txt\", \"size\": 5, \"id\": \"att201\" } }",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "POST /wiki/rest/api/content/101/child/attachment 200"
+     ]
+    },
+    "search": {
+     "end": "works",
+     "answer": "[ { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"\", \"updated\": \"\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"attachments\": [], \"content\": { \"value\": \"Hello\", \"format\": \"view\" } } ]",
+     "requests": [
+      "GET /wiki/rest/api/search 200"
+     ]
+    },
+    "move_page": {
+     "end": "works",
+     "answer": "{ \"message\": \"Page moved successfully\", \"page\": { \"id\": \"101\", \"title\": \"Title\", \"type\": \"page\", \"created\": \"2026-12-01 10:00:00 UTC\", \"updated\": \"2026-12-01 10:00:00 UTC\", \"url\": \"https://example.atlassian.net/wiki/spaces/DOC/pages/101\", \"space\": { \"key\": \"DOC\", \"name\": \"Documents\" }, \"author\": \"a1",
+     "requests": [
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/102 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "PUT /wiki/rest/api/content/101/move/append/102 200",
+      "GET /wiki/api/v2/pages/101 200",
+      "GET /wiki/api/v2/spaces/5 200",
+      "GET /wiki/api/v2/pages/101/attachments 200",
+      "GET /wiki/api/v2/pages/101/properties 200",
+      "GET /wiki/api/v2/pages/101/properties 200"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -50,7 +50,7 @@ def test_every_page(site):
         footer = text.split("<footer>")[1]
         assert AGENT in footer and "Not affiliated with Atlassian" in footer, p
         assert text.count("<h1>") == 1 and text.count('id="limits"') == 1 and "None" not in shown(text).replace("is not None", ""), p
-        assert "We have no Confluence site and no Atlassian account" in shown(text) and "simulation, not from Confluence" in shown(text), p
+        assert "We have no Confluence site and no Atlassian account" in shown(text) and "come from a simulation, not from Confluence" in shown(text), p
         assert f'<link rel="canonical" href="{b.BASE}{p}">' in text and text.count(b.METER) == 1, p
         assert (ROOT / "meter" / re.search(re.escape(b.METER) + r"([a-z]+\.css)", text)[1]).exists(), p
         titles.add(re.search("<title>(.*)</title>", text)[1])
@@ -213,7 +213,7 @@ def test_method_and_project_notes(site):
     assert "14 of the 27 methods below no longer exist, and 2 want the id of the space" in python
     assert "Gives search results, 25 at a time" in python and "c.cql_all(…), which we did not run" in python
     assert "adding a comment under a page, and content properties still call v1" in projects
-    assert "Three fixes are open" in projects and 'href="https://github.com/sooperset/mcp-atlassian/pull/1811"' in pages[b.PROJECTS]
+    assert "Three fixes are open" not in projects and 'href="https://github.com/sooperset/mcp-atlassian/pull/2001"' in pages[b.PROJECTS]
     readme = (ROOT / "README.md").read_text()
     assert "that is switched off for its site. People report it for calls such as" in readme and "that Atlassian has removed" not in readme
 
@@ -273,3 +273,28 @@ def test_the_users_gateway_report_is_dated_and_called_a_report(site):
     assert "4 read calls from the table of old calls answered 410" in shown(pages[b.ENDPOINTS])
     row = next(x for x in rows(pages[b.PROJECTS], "projects") if "kovetskiy/mark" in x)
     assert "/pull/1343" in row and b.GW_REPORT in row and "which we have not run" in row
+
+
+def test_mcp_atlassian_before_and_after_its_fix(site):
+    """R0035: the tool table is the run, and the page keeps the limits of the run and of the release notes."""
+    sys.path.insert(0, str(ROOT / "repro/mcp"))
+    from expect import FAKE, expected
+    results = DATA["results-mcp"]["results"]
+    assert {(r["version"], r["setup"]) for r in results} == {(v, s) for v in ("0.24.10", "0.24.11") for s in ("plain", "filter")}
+    for r in results:
+        assert {n: t["end"] for n, t in r["tools"].items()} == expected(r["version"], r["setup"]) and r["fake"] == FAKE
+        assert r["version"] == "0.24.10" or not any(q.endswith((" 410", " 404")) for t in r["tools"].values() for q in t["requests"])
+    pages, _ = site
+    old, new = DATA["mcp"]["0.24.10", "plain"], DATA["mcp"]["0.24.11", "plain"]
+    found = rows(pages[b.PROJECTS], "table-mcp")
+    assert len(found) == len(old) == 16
+    for r, name in zip(found, old):
+        assert f"<code>{name}</code></th>" in r and re.findall(r'<span class="v v-[a-z]+">([^<]+)</span>', r) == [b.MCP_ENDS[old[name]["end"]][0], b.MCP_ENDS[new[name]["end"]][0]], name
+    assert old["get_comments"]["answer"] == "[]" and "not found" in old["get_page, by title"]["answer"] and old["add_label"]["requests"][0].endswith("/label 200")
+    assert "is outside the configured CONFLUENCE_SPACES_FILTER or could not be verified" in DATA["mcp"]["0.24.10", "filter"]["get_page"]["answer"]
+    projects, home = shown(pages[b.PROJECTS]), shown(pages[""])
+    assert "3 of 16 tools gave no error with 0.24.10, and 16 of 16 with 0.24.11" in projects and "1 of 16 with 0.24.10, and 16 of 16 with 0.24.11" in projects
+    assert "We did not run it with OAuth, with a scoped token or against a real site" in projects and "the maintainers did not test one" in projects
+    assert "13 of 16 Confluence tools failed with 0.24.10 and an API token (one of them without an error message), and 0 failed with 0.24.11" in home and b.MCP_NOTES in pages[""]
+    for text in pages.values():
+        assert f'<a href="{b.MCP_NOTES}">0.24.11</a>, 14:05 UTC' in text
