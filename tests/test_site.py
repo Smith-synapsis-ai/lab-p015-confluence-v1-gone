@@ -251,3 +251,25 @@ def test_our_mark_patch_is_linked_and_not_called_part_of_mark(site):
     assert "It is not part of mark and has not run against a real Confluence site." in words
     assert "with mark's fake Confluence" in words
     assert (ROOT / "patches/upstream/mark/README.md").exists()
+
+
+def test_the_users_gateway_report_is_dated_and_called_a_report(site):
+    """R0034: one user's comment on the api.atlassian.com route, worded as a report, linked, and not stretched."""
+    pages, _ = site
+    home = shown(pages[""])
+    entry = shown("<main>" + pages[""].split('<li id="gateway-report">')[1].split("They did not try")[0] + "</main>")
+    assert "23 December, 11:21 UTC, a user's report, not our test" in entry and b.GW_BASE in entry and "classic API token" in entry
+    gone, ok = entry.split("410 Gone:")[1].split("200:")
+    paths = lambda part: tuple(w.rstrip(".,") for w in part.split() if w.startswith("/"))      # whole paths, not prefixes
+    assert paths(gone) == b.GW_GONE and paths(ok) == b.GW_OK and len(b.GW_GONE) == len(b.GW_OK) == 4
+    assert f'<a href="{b.GW_REPORT}">' in pages[""] and "They did not try the attachment upload" in home
+    for text in pages.values():
+        assert "#gateway-report" in text and "gone everywhere" not in shown(text).lower()
+    r = DATA["endpoints"]["reports"]["mark1342c"]
+    assert r["url"] == b.GW_REPORT and r["date"] == "2026-12-23"
+    said = {x["old"] for x in DATA["endpoints"]["rows"] if "mark1342c" in x["gone"]}
+    assert said == {"GET /content/{id}", "GET /content/{id}/child/attachment", "GET /content/{id}/label", "GET /space/{key}"}
+    assert {x["old"] for x in DATA["endpoints"]["stay"] if "mark1342c" in x["works"]} == {"GET /search and GET /content/search", "/content/{id}/restriction"}
+    assert "4 read calls from the table of old calls answered 410" in shown(pages[b.ENDPOINTS])
+    row = next(x for x in rows(pages[b.PROJECTS], "projects") if "kovetskiy/mark" in x)
+    assert "/pull/1343" in row and b.GW_REPORT in row and "which we have not run" in row

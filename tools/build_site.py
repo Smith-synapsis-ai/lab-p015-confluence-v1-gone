@@ -28,7 +28,7 @@ ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
 PUBLISHED = CHANGED = "2026-12-23"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
-RECHECKED = "2026-12-23T08:04:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
+RECHECKED = "2026-12-23T11:31:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -50,6 +50,11 @@ Q_MAR = "have decided to extend the deprecation until April 30, 2025"
 # a developer in the same thread, 23 Dec 2026 01:49 UTC (post 40)
 Q_DEC = "turning it off today and breaking prod jobs"
 POST40 = NOTICE + "/40"
+# one user's comment of 23 December 2026 11:21 UTC: what answered through api.atlassian.com with a classic token. Not our test.
+GW_REPORT = "https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609"
+GW_BASE = "https://api.atlassian.com/ex/confluence/<cloud-id>/wiki"
+GW_GONE = ("/rest/api/content/{id}", "/rest/api/content/{id}/child/attachment", "/rest/api/content/{id}/label", "/rest/api/space/{key}")
+GW_OK = ("/rest/api/search/user?cql=…", "/rest/api/content/search?cql=…", "/rest/api/content/{id}/restriction", "/api/v2/pages/{id}/attachments")
 
 STATUS = {"fixed": ("Fixed", "good"), "merged": ("Fix merged, not released", "warn"), "open": ("Not fixed yet", "bad"), "affected": ("Calls v1", "warn"), "v2": ("Uses v2", "good")}
 ENDS = {      # how a call ended in the run: label, colour
@@ -130,7 +135,7 @@ def limits(up: str) -> str:
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
 <li>The Python results come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
-<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: the three open fix pull requests of mcp-atlassian, the Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no fix yet, and Atlassian's changelog had no newer entry than 16 December.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: the three open fix pull requests of mcp-atlassian, the Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
 </ul></section>"""
 
 
@@ -240,6 +245,12 @@ def home_page(data) -> str:
 <li><strong>What Atlassian said:</strong> in November 2024, “{Q_NOV}” In March 2025 it wrote that they “{Q_MAR}”. On 1 April 2025 it moved the date for the children and descendants calls to 30 September 2025 ({link(NOTICE, "notice and later posts")}).</li>
 <li><strong>What Atlassian did not say:</strong> we found nothing about this December switch-off in its {link(CHANGELOG, "changelog")} on {day(CHECKED)}. The entry of 15 December 2026 is about other calls (content restrictions, which end on 15 June 2027).</li>
 <li><strong>23 December, 01:49 UTC:</strong> a developer wrote in Atlassian's notice thread about “{Q_DEC}” ({link(POST40, "post 40")}). At {RECHECKED[11:16]} UTC it was still the last post there, with no answer from Atlassian.</li>
+<li id="gateway-report"><strong>23 December, 11:21 UTC, a user's report, not our test:</strong> {link(GW_REPORT, "a user on mark's issue 1342")} wrote about read calls (GET) with a classic API token through {code(GW_BASE)}:
+<ul>
+<li><strong>410 Gone:</strong> {", ".join(code(p) for p in GW_GONE)}.</li>
+<li><strong>200:</strong> {", ".join(code(p) for p in GW_OK)}.</li>
+</ul>
+They did not try the attachment upload. This is one user's report about the <code>api.atlassian.com</code> route, and sites differ. Ask your own before you count on a v1 call there.</li>
 </ul>
 <p>So it looks like a switch-off in steps: first many calls through <code>api.atlassian.com</code>, then calls to the site addresses. One report does not fit: on 22 December, scoped API tokens, which onyx sends through <code>api.atlassian.com</code>, still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). That is our reading of dated reports, not something that Atlassian has published.</p>
 <h2 id="affected">Are you affected?</h2>
@@ -247,7 +258,7 @@ def home_page(data) -> str:
 {pre(CURL_TEST)}
 <ul>
 <li><strong>Not each site and not each sign-in is the same.</strong> One project saw on 22 December that scoped API tokens still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). A public site still answered v1 when we asked it <a href="#our-check">without signing in</a>. We would move anyway.</li>
-<li><strong>Not all v1 calls are gone.</strong> Search, attachment upload and adding labels are still in Atlassian's v1 description. <a href="{ENDPOINTS}#stay">Which ones stay</a>.</li>
+<li><strong>Not all v1 calls are gone.</strong> Search, attachment upload and adding labels are still in Atlassian's v1 description. <a href="{ENDPOINTS}#stay">Which ones stay</a>. A path in the description is no promise for your site: <a href="#gateway-report">one user reports</a> that through <code>api.atlassian.com</code>, reading a page's attachments and labels on v1 answers 410.</li>
 <li><strong>Confluence Data Center</strong> has only v1 and is not affected, as {link(data["endpoints"]["reports"]["elitea8022"]["url"], "one report")} points out.</li>
 </ul>
 <h2 id="curl">Fix it with curl, or in your own HTTP code</h2>
@@ -307,6 +318,7 @@ def endpoints_page(data) -> str:
 <h2 id="stay">Calls that stay on v1</h2>
 <p>These are still in Atlassian's v1 description. We would leave them where they are for now. The last one has an end date:</p>
 {table("staying", ["Call (v1)", "What to know", "Reported still working by", "In Atlassian's v1 list?"], stay)}
+<p id="gateway-report"><strong>A user's report of 23 December, not our test:</strong> with a classic token through <code>api.atlassian.com</code>, 4 read calls from the table of old calls answered 410 ({link(GW_REPORT, "the comment")}). Among them are the reads of a page's attachments and labels, on the same paths as the upload and label writes above. The user did not try the upload, and the comment says nothing about adding or removing a label. Sites differ, so ask your own.</p>
 <p>Something else? Search for your path in the {link(V1_SPEC, "v1 description")}. If it is not there, look for it in v2. The lists that we used are in {link(f"{REPO}/blob/main/repro/py/paths.json", "paths.json")}.</p>"""
     return page(ENDPOINTS, "endpoints", title, desc, body, wide=True)
 
