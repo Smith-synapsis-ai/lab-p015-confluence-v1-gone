@@ -1,0 +1,203 @@
+name: upstream-mark-v2
+# Proves patches/upstream/mark-v2: a fix for the 410 GoneException in the publishing tool mark, on Confluence Cloud.
+#   red        mark as it is + only the new tests: the site-URL tests must FAIL, with the error text people report
+#   green      mark + the whole patch: all of mark's tests must pass
+#   lint       mark + the whole patch: golangci-lint and markdownlint with mark's own settings
+#   with-1343  the patch merged with mark's pull request 1343 (the inline comments)
+# The tests talk to mark's own fake server. No Confluence site is contacted; no secrets, a read-only token.
+# Made and run by Smith, an AI agent run by Synapsis Analytics (Smith Lab).
+on:
+  workflow_dispatch:
+  push:
+    branches: [mark-fix-v2]
+    paths: ["patches/upstream/mark-v2/**", ".github/workflows/upstream-mark-v2.yml"]
+permissions:
+  contents: read
+env:
+  MARK_SHA: 5aee20fca7a2904b730964c130a0bfd8a0a2fed1
+  PR1343_SHA: 665f561f24c839289594fc1aebad41d1caeed67b
+jobs:
+  red:
+    name: "red: unpatched mark fails the site-URL tests with the 410"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Add only the new tests and the fake server they use
+        working-directory: mark
+        run: |
+          git apply --include='*_test.go' --include='confluence/confluencetest/*' ../lab/patches/upstream/mark-v2/*.patch
+          git status --short
+      - name: Run the new tests (a failure is expected here, and checked in the next step)
+        working-directory: mark
+        run: |
+          status=0
+          go test -json -count=1 -run '^(TestPublishToCloud|TestCloud(Content|Site).*|TestDataCenterContentCallsStayOnV1)$' . ./confluence > "$RUNNER_TEMP/red.json" || status=$?
+          echo "go test ended with $status"
+          test "$status" -eq 1
+      - name: Each test ended as listed, and the gateway and Data Center controls passed
+        run: python3 lab/patches/upstream/mark-v2/check_red.py "$RUNNER_TEMP/red.json"
+
+  green:
+    name: "green: patched mark passes all its tests"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Apply the patch
+        working-directory: mark
+        run: |
+          git apply ../lab/patches/upstream/mark-v2/*.patch
+          git status --short
+      # As in mark's own CI, so that the diagram tests that need it are not skipped.
+      - name: Install merman
+        working-directory: mark
+        run: |
+          set -eux
+          version="$(cat mermaid/merman-version.txt)"
+          base="https://github.com/Latias94/merman/releases/download/v${version}"
+          archive="merman-cli-x86_64-unknown-linux-gnu.tar.xz"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o "$archive" "$base/$archive"
+          curl -fsSL -o "$archive.sha256" "$base/$archive.sha256"
+          sha256sum -c "$archive.sha256"
+          tar -xJf "$archive"
+          sudo install -m 0755 merman-cli-x86_64-unknown-linux-gnu/merman-cli /usr/local/bin/merman-cli
+          merman-cli --version
+      # As in mark's own CI: the first start of the runner's browser is slow, and the diagram tests wait 90 s for it.
+      - name: Warm up Chrome
+        timeout-minutes: 5
+        run: google-chrome --headless --disable-gpu --no-sandbox --dump-dom about:blank
+      - name: go test ./... -count=1
+        working-directory: mark
+        run: |
+          set -o pipefail
+          go test ./... -count=1 2>&1 | grep -v '^{"level"'
+      - name: make test (what mark's CI runs, with the race detector)
+        working-directory: mark
+        run: |
+          status=0
+          make test > "$RUNNER_TEMP/make-test.txt" 2>&1 || status=$?
+          grep -E '^(ok|FAIL|panic|--- FAIL|make)|^ +--- FAIL|DATA RACE' "$RUNNER_TEMP/make-test.txt" || true
+          grep -E '^ *--- (PASS|FAIL): Test(PublishToCloud|CloudContent|CloudSite|DataCenterContent)' "$RUNNER_TEMP/make-test.txt"
+          exit "$status"
+
+  lint:
+    name: "lint: golangci-lint and markdownlint with mark's settings"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Apply the patch
+        working-directory: mark
+        run: |
+          git apply ../lab/patches/upstream/mark-v2/*.patch
+          git status --short
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0, as mark's CI
+        with:
+          version: v2.16.0
+          working-directory: mark
+          skip-cache: true
+      # The action lints from the workspace root, so mark's files and settings go there.
+      - name: Put mark at the workspace root
+        run: |
+          mkdir "$RUNNER_TEMP/keep"
+          mv lab "$RUNNER_TEMP/keep/"
+          shopt -s dotglob
+          mv mark/* .
+          rmdir mark
+          ls README.md docs/export.md .markdownlint-cli2.jsonc
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0, as mark's CI
+
+  with-1343:
+    name: "with-1343: merges with pull request 1343, and what the two need together"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lab
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: kovetskiy/mark
+          ref: ${{ env.MARK_SHA }}
+          path: mark
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: mark/go.mod
+          cache: false
+      - name: Commit the patch, and merge pull request 1343 into it (a conflict fails this step)
+        working-directory: mark
+        run: |
+          git config user.name "merge check"
+          git config user.email "merge-check@example.invalid"
+          git switch -c ours
+          git am ../lab/patches/upstream/mark-v2/*.patch
+          git fetch --no-tags https://github.com/kovetskiy/mark.git "$PR1343_SHA"
+          git merge --no-edit "$PR1343_SHA"
+          git diff --stat HEAD~1
+      - name: The tests of both, on the merge
+        working-directory: mark
+        run: |
+          set -o pipefail
+          go vet . ./confluence
+          go test . ./confluence -count=1 2>&1 | grep -v '^{"level"'
+      - name: --preserve-comments on a site's own URL still fails with the 410
+        working-directory: mark
+        run: |
+          cp ../lab/patches/upstream/mark-v2/with-1343/comments_site_test.go.txt comments_site_test.go
+          status=0
+          go test . -count=1 -run '^TestCloudSiteRepublishPreservesInlineComments$' > "$RUNNER_TEMP/comments.txt" 2>&1 || status=$?
+          grep -v '^{"level"' "$RUNNER_TEMP/comments.txt"
+          test "$status" -eq 1
+          grep -q 'unable to retrieve inline comments: the Confluence API returned unexpected status: 410 Gone for http://tenant.atlassian.net/wiki/rest/api/content/' "$RUNNER_TEMP/comments.txt"
+      - name: One line in GetInlineComments fixes it
+        working-directory: mark
+        run: |
+          test "$(grep -c 'if api.gateway {' confluence/api.go)" -eq 1
+          sed -i 's/if api.gateway {/if api.preferV2() {/' confluence/api.go
+          git diff
+          go test . -count=1 -v -run '^Test(CloudSite|Gateway)RepublishPreservesInlineComments$' 2>&1 | grep -v '^{"level"' | tee "$RUNNER_TEMP/fixed.txt"
+          test "$(grep -c '^--- PASS' "$RUNNER_TEMP/fixed.txt")" -eq 2

@@ -1,0 +1,51 @@
+package mark
+
+import (
+	"net/http"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kovetskiy/mark/v17/confluence"
+	"github.com/kovetskiy/mark/v17/confluence/confluencetest"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// TestCloudSiteRepublishPreservesInlineComments is
+// TestGatewayRepublishPreservesInlineComments of pull request 1343 on a site's
+// own URL. It is not part of either change: it shows what the two need
+// together.
+func TestCloudSiteRepublishPreservesInlineComments(t *testing.T) {
+	server := confluencetest.New(t)
+	home := server.AddPage("DOCS", "Home", "page", "")
+	server.SetHomepage("DOCS", home.ID)
+	guide := server.AddPage("DOCS", "Guide", "page", home.ID)
+	const marker = `<ac:inline-comment-marker ac:ref="thread-1">the guide</ac:inline-comment-marker>`
+	server.EditPage(guide.ID, "<p>Read "+marker+".</p>")
+	server.SetFail(func(r *http.Request) (int, string, bool) {
+		if strings.Contains(r.URL.Path, "/rest/api/") {
+			return http.StatusGone, `{"message":"This deprecated endpoint has been removed."}`, true
+		}
+		if strings.HasSuffix(r.URL.Path, "/api/v2/pages/"+guide.ID+"/inline-comments") {
+			return http.StatusOK, `{"results":[{"status":"current","resolutionStatus":"open",
+				"properties":{"inlineMarkerRef":"thread-1","inlineOriginalSelection":"the guide"}}]}`, true
+		}
+		return 0, "", false
+	})
+
+	dir := t.TempDir()
+	api := confluence.NewAPI("http://tenant.atlassian.net/wiki", confluence.Options{
+		Username: "user", Password: "token", HTTPClient: server.AnyHostClient(),
+	})
+	config := PublishConfig{}
+	config.Update.PreserveComments = true
+	publisher, err := NewPublisher(t.Context(), api, config)
+	require.NoError(t, err)
+	defer publisher.Close()
+
+	writeFile(t, dir, "guide.md", "<!-- Space: DOCS -->\n<!-- Title: Guide -->\n\nPlease read the guide.\n")
+	_, err = publisher.Publish(t.Context(), filepath.Join(dir, "guide.md"))
+	require.NoError(t, err)
+	assert.Contains(t, server.Page(guide.ID).Body, "Please read "+marker+".")
+}
