@@ -1,0 +1,44 @@
+{
+ "about": "Old v1 calls of Confluence Cloud, what to call instead, and who reported what. 'gone' and 'works' name entries of 'reports'. Whether a path is still in Atlassian's description is not written here: tools/build_site.py looks it up in repro/py/paths.json. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "checked": "2026-12-23T05:00:00Z",
+ "reports": {
+  "mcp1990": {"name": "mcp-atlassian 1990", "url": "https://github.com/sooperset/mcp-atlassian/issues/1990", "date": "2026-12-22", "how": "API token, site address"},
+  "cme383": {"name": "confluence-markdown-exporter 383", "url": "https://github.com/Spenhouet/confluence-markdown-exporter/issues/383", "date": "2026-12-22", "how": "API token, site address"},
+  "mark1342": {"name": "mark 1342", "url": "https://github.com/kovetskiy/mark/issues/1342", "date": "2026-12-22", "how": "API token, site address"},
+  "mark1342gw": {"name": "mark 1342", "url": "https://github.com/kovetskiy/mark/issues/1342", "date": "2026-12-22", "how": "API token, api.atlassian.com"},
+  "onyx20283": {"name": "onyx 20283", "url": "https://github.com/onyx-dot-app/onyx/pull/20283", "date": "2026-12-22", "how": "API token"},
+  "atlcli4": {"name": "atlcli 4", "url": "https://github.com/agile-lab-dev/atlcli/pull/4", "date": "2026-12-22", "how": "API token, site address"},
+  "elitea8022c": {"name": "elitea_issues 8022", "url": "https://github.com/EliteaAI/elitea_issues/issues/8022#issuecomment-7948219847", "date": "2026-12-22", "how": "API token, site address"},
+  "elitea8022d": {"name": "elitea_issues 8022", "url": "https://github.com/EliteaAI/elitea_issues/issues/8022#issuecomment-7948219847", "date": "2026-12-22", "how": "sign-in not said"},
+  "cai4": {"name": "CAI-Claude-Schedule 4", "url": "https://github.com/vcithaiyan-CAI/CAI-Claude-Schedule/pull/4", "date": "2026-12-22", "how": "sign-in not said"},
+  "tf43": {"name": "terraform-provider-atlassian 43", "url": "https://github.com/IntegraCredit/terraform-provider-atlassian/pull/43", "date": "2026-12-22", "how": "sign-in not said"},
+  "elitea8022": {"name": "elitea_issues 8022", "url": "https://github.com/EliteaAI/elitea_issues/issues/8022", "date": "2026-12-17", "how": "OAuth, new site"},
+  "brief7": {"name": "decision-briefing 7", "url": "https://github.com/vamegah/decision-briefing/pull/7", "date": "2026-12-10", "how": "Forge app"},
+  "delta8": {"name": "DELTA 8", "url": "https://github.com/commit-to-Noma/DELTA/pull/8", "date": "2026-11-27", "how": "Forge app"},
+  "pv703": {"name": "Product-Velocity 703", "url": "https://github.com/Product-Velocity/app/pull/703", "date": "2026-11-26", "how": "sign-in not said"},
+  "cli296": {"name": "confluence-cli 296", "url": "https://github.com/pchuri/confluence-cli/issues/296", "date": "2026-11-03", "how": "OAuth"},
+  "mcp1598": {"name": "mcp-atlassian 1598", "url": "https://github.com/sooperset/mcp-atlassian/issues/1598", "date": "2026-08-19", "how": "OAuth"}
+ },
+ "rows": [
+  {"old": "GET /content/{id}", "path": "/wiki/rest/api/content/{id}", "method": "GET", "new": ["GET /pages/{id}"], "note": "Without body-format=storage, the body comes back empty. expand is gone: add include-labels=true for labels; ancestors and comments have their own calls. A blog post is at /blogposts/{id}, a folder at /folders/{id}.", "gone": ["mcp1990", "cme383", "atlcli4", "elitea8022c", "cai4", "elitea8022", "brief7", "cli296", "mcp1598"], "works": ["openmrs"]},
+  {"old": "GET /content?spaceKey=…&title=…", "path": "/wiki/rest/api/content", "method": "GET", "new": ["GET /spaces", "GET /pages"], "note": "Two calls: /spaces?keys=KEY gives the space id, then /pages?space-id=ID&title=TITLE.", "gone": ["mark1342", "atlcli4", "elitea8022", "cli296", "mcp1598"], "works": []},
+  {"old": "POST /content", "path": "/wiki/rest/api/content", "method": "POST", "new": ["POST /pages"], "note": "Send spaceId (the id, not the key), status, title and body {representation, value}. A comment is POST /footer-comments.", "gone": ["elitea8022", "brief7", "delta8", "cli296", "mcp1598"], "works": ["atlcli4"]},
+  {"old": "PUT /content/{id}", "path": "/wiki/rest/api/content/{id}", "method": "PUT", "new": ["PUT /pages/{id}"], "note": "v2 requires id, status, title, body and version. version.number is the current number plus one.", "gone": ["cai4", "brief7"], "works": ["atlcli4", "mcp1990"]},
+  {"old": "DELETE /content/{id}", "path": "/wiki/rest/api/content/{id}", "method": "DELETE", "new": ["DELETE /pages/{id}"], "note": "Moves the page to the trash. Add purge=true to delete a page that is in the trash.", "gone": ["elitea8022d"], "works": ["atlcli4"]},
+  {"old": "GET /content/{id}/child/page", "path": "/wiki/rest/api/content/{id}/child/page", "method": "GET", "new": ["GET /pages/{id}/direct-children", "GET /pages/{id}/descendants"], "note": "direct-children also returns folders, databases, whiteboards and embeds, so look at the type. /pages/{id}/children has pages only, but Atlassian marks it as deprecated.", "gone": ["atlcli4", "elitea8022", "cli296"], "works": []},
+  {"old": "GET /content/{id}/child/attachment", "path": "/wiki/rest/api/content/{id}/child/attachment", "method": "GET", "new": ["GET /pages/{id}/attachments"], "note": "Only the list moves. The upload stays on v1, see below.", "gone": ["atlcli4", "cai4", "elitea8022"], "works": []},
+  {"old": "GET /content/{id}/child/comment", "path": "/wiki/rest/api/content/{id}/child/comment", "method": "GET", "new": ["GET /pages/{id}/footer-comments", "GET /pages/{id}/inline-comments"], "note": "Two lists now: comments under the page, and comments on a piece of text.", "gone": ["mark1342gw", "mcp1598"], "works": ["atlcli4"]},
+  {"old": "GET /content/{id}/label", "path": "/wiki/rest/api/content/{id}/label", "method": "GET", "new": ["GET /pages/{id}/labels"], "note": "Only reading moves. Adding and removing labels stays on v1, see below.", "gone": ["elitea8022", "mcp1598"], "works": ["atlcli4"]},
+  {"old": "GET /content/{id}/property", "path": "/wiki/rest/api/content/{id}/property", "method": "GET", "new": ["GET /pages/{page-id}/properties"], "note": "One property is read by its id, not by its key. To find it, add key=NAME to the list call.", "gone": [], "works": ["atlcli4"]},
+  {"old": "GET /content/{id}/history", "path": "/wiki/rest/api/content/{id}/history", "method": "GET", "new": ["GET /pages/{id}/versions"], "note": "The list of versions. Who made the page, and when, is in GET /pages/{id}: authorId and createdAt.", "gone": [], "works": ["atlcli4"]},
+  {"old": "GET /space", "path": "/wiki/rest/api/space", "method": "GET", "new": ["GET /spaces"], "note": "Pages of results come with a cursor.", "gone": ["onyx20283", "elitea8022", "pv703", "mcp1598"], "works": ["atlcli4"]},
+  {"old": "GET /space/{key}", "path": "/wiki/rest/api/space/{spaceKey}", "method": "GET", "new": ["GET /spaces"], "note": "Use /spaces?keys=KEY. /spaces/{id} wants the number: with a key, a real site answered 400, “Expected type is long.”", "gone": ["cme383", "onyx20283", "atlcli4", "tf43", "cli296", "mcp1598"], "works": ["openmrs"]}
+ ],
+ "stay": [
+  {"old": "GET /search and GET /content/search", "path": "/wiki/rest/api/content/search", "method": "GET", "note": "CQL search. We found no CQL search in the v2 description.", "works": ["mcp1990", "atlcli4", "elitea8022", "cli296", "mcp1598", "openmrs"]},
+  {"old": "POST or PUT /content/{id}/child/attachment", "path": "/wiki/rest/api/content/{id}/child/attachment", "method": "PUT", "note": "Attachment upload. v2 can list and delete attachments, not create them.", "works": ["atlcli4", "cai4"]},
+  {"old": "POST or DELETE /content/{id}/label", "path": "/wiki/rest/api/content/{id}/label", "method": "POST", "note": "Add or remove a label. In v2, labels on a page are read-only.", "works": ["atlcli4"]},
+  {"old": "GET /user/current", "path": "/wiki/rest/api/user/current", "method": "GET", "note": "Who am I.", "works": ["elitea8022", "mcp1598"]},
+  {"old": "/content/{id}/restriction", "path": "/wiki/rest/api/content/{id}/restriction", "method": "GET", "note": "Still there, but Atlassian removes the content restriction calls on 15 June 2027.", "works": ["atlcli4"]}
+ ]
+}

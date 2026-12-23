@@ -1,0 +1,485 @@
+{
+ "about": "Projects that talk to Confluence Cloud, and where each one stands with the removed v1 calls. Code read on the default branch at the commit in each row, not run. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "checked": "2026-12-23T05:00:00Z",
+ "status": {
+  "fixed": "A release with a fix for the 410 is out.",
+  "merged": "The fix is merged, but it is not in the newest release that we found.",
+  "open": "People reported the 410 and it is not fixed in a release.",
+  "affected": "The code calls a v1 path that is missing from Atlassian's description. We read this and did not run it.",
+  "v2": "The page calls go to v2."
+ },
+ "projects": [
+  {
+   "id": "cme",
+   "name": "confluence-markdown-exporter",
+   "url": "https://github.com/Spenhouet/confluence-markdown-exporter",
+   "stars": 612,
+   "status": "fixed",
+   "commit": "d99a95368eafa228edb3cf21175de2b1387d869a",
+   "release": "5.10.0",
+   "released": "2026-12-22",
+   "release_url": "https://github.com/Spenhouet/confluence-markdown-exporter/releases/tag/5.10.0",
+   "note": "On a 410 it falls back to v2 or to the CQL search. The newest release is 5.10.1.",
+   "code": [
+    {
+     "path": "confluence_markdown_exporter/confluence.py",
+     "line": 694,
+     "url": "https://github.com/Spenhouet/confluence-markdown-exporter/blob/d99a95368eafa228edb3cf21175de2b1387d869a/confluence_markdown_exporter/confluence.py#L694"
+    }
+   ],
+   "links": [
+    {
+     "text": "issue 383",
+     "url": "https://github.com/Spenhouet/confluence-markdown-exporter/issues/383"
+    }
+   ]
+  },
+  {
+   "id": "atlcli",
+   "name": "atlcli",
+   "url": "https://github.com/agile-lab-dev/atlcli",
+   "stars": 0,
+   "status": "fixed",
+   "commit": "3c7faedd3d53a35a9b42ed4185442ca2e9620cac",
+   "release": "2026.12.102",
+   "released": "2026-12-22",
+   "release_url": "https://github.com/agile-lab-dev/atlcli/releases/tag/v2026.12.102",
+   "note": "Reads on Cloud go through v2. Writes stay on v1, because they still worked on the site that was tested.",
+   "code": [
+    {
+     "path": "CHANGELOG.md",
+     "line": 9,
+     "url": "https://github.com/agile-lab-dev/atlcli/blob/3c7faedd3d53a35a9b42ed4185442ca2e9620cac/CHANGELOG.md#L9"
+    }
+   ],
+   "links": [
+    {
+     "text": "pull request 4, with a table of what was tested",
+     "url": "https://github.com/agile-lab-dev/atlcli/pull/4"
+    }
+   ]
+  },
+  {
+   "id": "confluence-cli",
+   "name": "confluence-cli",
+   "url": "https://github.com/pchuri/confluence-cli",
+   "stars": 336,
+   "status": "fixed",
+   "commit": "3bf21ac7c51bc9d145ea729fe605ffd9c9d023a1",
+   "release": "2.31.1",
+   "released": "2026-11-15",
+   "release_url": "https://github.com/pchuri/confluence-cli/releases/tag/v2.31.1",
+   "note": "Page and space commands switch to v2 once a call gets a 410. In the newest release, 2.31.6, the lists of attachments and of comments, adding a comment under a page, and content properties still call v1.",
+   "code": [
+    {
+     "path": "lib/confluence-client.js",
+     "line": 2573,
+     "url": "https://github.com/pchuri/confluence-cli/blob/3bf21ac7c51bc9d145ea729fe605ffd9c9d023a1/lib/confluence-client.js#L2573"
+    },
+    {
+     "path": "lib/confluence-client.js",
+     "line": 1600,
+     "url": "https://github.com/pchuri/confluence-cli/blob/3bf21ac7c51bc9d145ea729fe605ffd9c9d023a1/lib/confluence-client.js#L1600"
+    }
+   ],
+   "links": [
+    {
+     "text": "issue 296",
+     "url": "https://github.com/pchuri/confluence-cli/issues/296"
+    }
+   ]
+  },
+  {
+   "id": "incidentbot",
+   "name": "IncidentBot",
+   "url": "https://github.com/incidentbot/incidentbot",
+   "stars": 167,
+   "status": "fixed",
+   "commit": "51463007ba9e4f53f9158d7305ef8c2886646217",
+   "release": "2026.11.29",
+   "released": "2026-11-30",
+   "release_url": "https://github.com/incidentbot/incidentbot/releases/tag/2026.11.29",
+   "note": "Page calls use v2, with atlassian-python-api only as the HTTP client.",
+   "code": [
+    {
+     "path": "incidentbot/confluence/api.py",
+     "line": 52,
+     "url": "https://github.com/incidentbot/incidentbot/blob/51463007ba9e4f53f9158d7305ef8c2886646217/incidentbot/confluence/api.py#L52"
+    }
+   ],
+   "links": [
+    {
+     "text": "issue 788",
+     "url": "https://github.com/incidentbot/incidentbot/issues/788"
+    }
+   ]
+  },
+  {
+   "id": "onyx",
+   "name": "Onyx (Confluence connector)",
+   "url": "https://github.com/onyx-dot-app/onyx",
+   "stars": 33897,
+   "status": "merged",
+   "commit": "7f6f5e686177c112b4b81862f27e747000a59a9f",
+   "release": "6.0.0",
+   "released": "2026-12-22",
+   "release_url": "https://github.com/onyx-dot-app/onyx/releases/tag/v6.0.0",
+   "note": "The fix for spaces was merged on 22 December at 23:04 UTC, after 6.0.0 was published at 19:41 UTC. We found no newer release at the time of our check.",
+   "code": [
+    {
+     "path": "backend/onyx/connectors/confluence/source_operations.py",
+     "line": 124,
+     "url": "https://github.com/onyx-dot-app/onyx/blob/7f6f5e686177c112b4b81862f27e747000a59a9f/backend/onyx/connectors/confluence/source_operations.py#L124"
+    }
+   ],
+   "links": [
+    {
+     "text": "pull request 20283",
+     "url": "https://github.com/onyx-dot-app/onyx/pull/20283"
+    }
+   ]
+  },
+  {
+   "id": "mcp-atlassian",
+   "name": "mcp-atlassian",
+   "url": "https://github.com/sooperset/mcp-atlassian",
+   "stars": 6239,
+   "status": "open",
+   "commit": "5828ae3da63644a42a8fb619aec197e8842b10e3",
+   "release": "0.24.10",
+   "released": "2026-12-10",
+   "release_url": "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.10",
+   "note": "With an API token, 0.24.10 reads a page through v1. With OAuth it uses v2. Three fixes are open.",
+   "code": [
+    {
+     "path": "src/mcp_atlassian/confluence/pages.py",
+     "line": 304,
+     "url": "https://github.com/sooperset/mcp-atlassian/blob/5828ae3da63644a42a8fb619aec197e8842b10e3/src/mcp_atlassian/confluence/pages.py#L304"
+    }
+   ],
+   "links": [
+    {
+     "text": "issue 1990",
+     "url": "https://github.com/sooperset/mcp-atlassian/issues/1990"
+    },
+    {
+     "text": "pull request 1992",
+     "url": "https://github.com/sooperset/mcp-atlassian/pull/1992"
+    },
+    {
+     "text": "pull request 1996",
+     "url": "https://github.com/sooperset/mcp-atlassian/pull/1996"
+    },
+    {
+     "text": "pull request 1811",
+     "url": "https://github.com/sooperset/mcp-atlassian/pull/1811"
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "name": "mark",
+   "url": "https://github.com/kovetskiy/mark",
+   "stars": 1639,
+   "status": "open",
+   "commit": "5aee20fca7a2904b730964c130a0bfd8a0a2fed1",
+   "release": "17.5.0",
+   "released": "2026-12-09",
+   "release_url": "https://github.com/kovetskiy/mark/releases/tag/v17.5.0",
+   "note": "Finding a page fails on the site address. The reporter got past it with the api.atlassian.com address as the base URL, but --preserve-comments fails there too.",
+   "code": [
+    {
+     "path": "confluence/api.go",
+     "line": 1031,
+     "url": "https://github.com/kovetskiy/mark/blob/5aee20fca7a2904b730964c130a0bfd8a0a2fed1/confluence/api.go#L1031"
+    },
+    {
+     "path": "confluence/api.go",
+     "line": 1377,
+     "url": "https://github.com/kovetskiy/mark/blob/5aee20fca7a2904b730964c130a0bfd8a0a2fed1/confluence/api.go#L1377"
+    }
+   ],
+   "links": [
+    {
+     "text": "issue 1342",
+     "url": "https://github.com/kovetskiy/mark/issues/1342"
+    }
+   ]
+  },
+  {
+   "id": "langchain",
+   "name": "langchain-community (ConfluenceLoader)",
+   "url": "https://github.com/langchain-ai/langchain-community",
+   "stars": 284,
+   "status": "affected",
+   "commit": "f425a3ed1933173fb3694b81359d1519c4f82d36",
+   "release": "0.4.2",
+   "released": "2026-05-22",
+   "release_url": "https://pypi.org/project/langchain-community/0.4.2/",
+   "note": "Calls get_all_pages_from_space and get_page_by_id of atlassian-python-api. The repository is archived.",
+   "code": [
+    {
+     "path": "libs/community/langchain_community/document_loaders/confluence.py",
+     "line": 370,
+     "url": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/document_loaders/confluence.py#L370"
+    },
+    {
+     "path": "libs/community/langchain_community/document_loaders/confluence.py",
+     "line": 436,
+     "url": "https://github.com/langchain-ai/langchain-community/blob/f425a3ed1933173fb3694b81359d1519c4f82d36/libs/community/langchain_community/document_loaders/confluence.py#L436"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "llamaindex",
+   "name": "LlamaIndex (Confluence reader)",
+   "url": "https://github.com/run-llama/llama_index",
+   "stars": 53369,
+   "status": "affected",
+   "commit": "84453fa82764fb8053e4ab9e32d68be486f1230d",
+   "release": "0.9.1",
+   "released": "2026-11-30",
+   "release_url": "https://pypi.org/project/llama-index-readers-confluence/0.9.1/",
+   "note": "Calls the same two methods, and asks for atlassian-python-api below 5.",
+   "code": [
+    {
+     "path": "llama-index-integrations/readers/llama-index-readers-confluence/llama_index/readers/confluence/base.py",
+     "line": 327,
+     "url": "https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/llama-index-integrations/readers/llama-index-readers-confluence/llama_index/readers/confluence/base.py#L327"
+    },
+    {
+     "path": "llama-index-integrations/readers/llama-index-readers-confluence/llama_index/readers/confluence/base.py",
+     "line": 377,
+     "url": "https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/llama-index-integrations/readers/llama-index-readers-confluence/llama_index/readers/confluence/base.py#L377"
+    },
+    {
+     "path": "llama-index-integrations/readers/llama-index-readers-confluence/pyproject.toml",
+     "line": 37,
+     "url": "https://github.com/run-llama/llama_index/blob/84453fa82764fb8053e4ab9e32d68be486f1230d/llama-index-integrations/readers/llama-index-readers-confluence/pyproject.toml#L37"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "backstage",
+   "name": "Backstage (Confluence search collator)",
+   "url": "https://github.com/backstage/community-plugins",
+   "stars": 433,
+   "status": "affected",
+   "commit": "b264f232e3d2c587d4e6a5f743b3cd6550e89bf5",
+   "release": "0.18.0",
+   "released": "2026-09-23",
+   "release_url": "https://www.npmjs.com/package/@backstage-community/plugin-search-backend-module-confluence-collator/v/0.18.0",
+   "note": "The search call stays, but each page is then read with GET /rest/api/content/{id}.",
+   "code": [
+    {
+     "path": "workspaces/confluence/plugins/search-backend-module-confluence-collator/src/collators/ConfluenceCollatorFactory.ts",
+     "line": 332,
+     "url": "https://github.com/backstage/community-plugins/blob/b264f232e3d2c587d4e6a5f743b3cd6550e89bf5/workspaces/confluence/plugins/search-backend-module-confluence-collator/src/collators/ConfluenceCollatorFactory.ts#L332"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "goapi",
+   "name": "confluence-go-api",
+   "url": "https://github.com/Virtomize/confluence-go-api",
+   "stars": 152,
+   "status": "affected",
+   "commit": "9e2a85274c2645fcfee2d3eaebc235a17aa17392",
+   "release": "1.5.1",
+   "released": "2025-04-22",
+   "release_url": "https://github.com/Virtomize/confluence-go-api/releases/tag/v1.5.1",
+   "note": "Adds /content/{id} and /content/ to the base address, which its README sets to /wiki/rest/api.",
+   "code": [
+    {
+     "path": "content.go",
+     "line": 118,
+     "url": "https://github.com/Virtomize/confluence-go-api/blob/9e2a85274c2645fcfee2d3eaebc235a17aa17392/content.go#L118"
+    },
+    {
+     "path": "README.md",
+     "line": 55,
+     "url": "https://github.com/Virtomize/confluence-go-api/blob/9e2a85274c2645fcfee2d3eaebc235a17aa17392/README.md#L55"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "confluenceps",
+   "name": "ConfluencePS",
+   "url": "https://github.com/AtlassianPS/ConfluencePS",
+   "stars": 162,
+   "status": "affected",
+   "commit": "227fad7cae21f429f33fd101b22294aa2699954d",
+   "release": "2.5.2",
+   "released": "2026-08-24",
+   "release_url": "https://github.com/AtlassianPS/ConfluencePS/releases/tag/v2.5.2",
+   "note": "Get-ConfluencePage by id and Get-ConfluenceSpace use v1 paths.",
+   "code": [
+    {
+     "path": "ConfluencePS/Public/Get-Page.ps1",
+     "line": 125,
+     "url": "https://github.com/AtlassianPS/ConfluencePS/blob/227fad7cae21f429f33fd101b22294aa2699954d/ConfluencePS/Public/Get-Page.ps1#L125"
+    },
+    {
+     "path": "ConfluencePS/Public/Get-Space.ps1",
+     "line": 57,
+     "url": "https://github.com/AtlassianPS/ConfluencePS/blob/227fad7cae21f429f33fd101b22294aa2699954d/ConfluencePS/Public/Get-Space.ps1#L57"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "doctoolchain",
+   "name": "docToolchain",
+   "url": "https://github.com/docToolchain/docToolchain",
+   "stars": 879,
+   "status": "affected",
+   "commit": "530994519bd0364eac7d2c671922b18b2ae3dd03",
+   "release": "3.5.0",
+   "released": "2026-04-19",
+   "release_url": "https://github.com/docToolchain/docToolchain/releases/tag/v3.5.0",
+   "note": "Uses v1 unless you set confluence.useV1Api to false. So here the fix is one setting.",
+   "code": [
+    {
+     "path": "template_config/Config.groovy",
+     "line": 281,
+     "url": "https://github.com/docToolchain/docToolchain/blob/530994519bd0364eac7d2c671922b18b2ae3dd03/template_config/Config.groovy#L281"
+    },
+    {
+     "path": "src/docs/015_tasks/03_task_publishToConfluence.adoc",
+     "line": 15,
+     "url": "https://github.com/docToolchain/docToolchain/blob/530994519bd0364eac7d2c671922b18b2ae3dd03/src/docs/015_tasks/03_task_publishToConfluence.adoc#L15"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "md2conf",
+   "name": "md2conf",
+   "url": "https://github.com/hunyadi/md2conf",
+   "stars": 253,
+   "status": "v2",
+   "commit": "df4fad0fcf49dc06edb16ee5d7368c0d170fcfda",
+   "release": "0.6.7",
+   "released": "2026-12-21",
+   "release_url": "https://pypi.org/project/markdown-to-confluence/0.6.7/",
+   "note": "v2 is the default. Do not set --api-version=v1 for Cloud.",
+   "code": [
+    {
+     "path": "README.md",
+     "line": 815,
+     "url": "https://github.com/hunyadi/md2conf/blob/df4fad0fcf49dc06edb16ee5d7368c0d170fcfda/README.md#L815"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "mdconfluence",
+   "name": "markdown-confluence",
+   "url": "https://github.com/markdown-confluence/markdown-confluence",
+   "stars": 289,
+   "status": "v2",
+   "commit": "39192f0a294039b263aa98d20a35a115ae706570",
+   "release": "7.0.1",
+   "released": "2026-10-12",
+   "release_url": "https://www.npmjs.com/package/@markdown-confluence/lib/v/7.0.1",
+   "note": "Its page calls keep their v1 names (getContentById), but an adapter sends them to v2.",
+   "code": [
+    {
+     "path": "packages/lib/src/AuthenticatedConfluenceClient.ts",
+     "line": 52,
+     "url": "https://github.com/markdown-confluence/markdown-confluence/blob/39192f0a294039b263aa98d20a35a115ae706570/packages/lib/src/AuthenticatedConfluenceClient.ts#L52"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "confluencebuilder",
+   "name": "Sphinx Confluence Builder",
+   "url": "https://github.com/sphinx-contrib/confluencebuilder",
+   "stars": 352,
+   "status": "v2",
+   "commit": "e8933a909c28be544af4a7d4074e60a8fe6a8d93",
+   "release": "3.3.0",
+   "released": "2026-11-20",
+   "release_url": "https://pypi.org/project/sphinxcontrib-confluencebuilder/3.3.0/",
+   "note": "Picks v2 for Cloud when confluence_api_mode is not set.",
+   "code": [
+    {
+     "path": "sphinxcontrib/confluencebuilder/publisher.py",
+     "line": 80,
+     "url": "https://github.com/sphinx-contrib/confluencebuilder/blob/e8933a909c28be544af4a7d4074e60a8fe6a8d93/sphinxcontrib/confluencebuilder/publisher.py#L80"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "asciidoc",
+   "name": "asciidoc-confluence-publisher",
+   "url": "https://github.com/confluence-publisher/confluence-publisher",
+   "stars": 261,
+   "status": "v2",
+   "commit": "4d53c76308637729c62f99c0c67d8f037f5a9b63",
+   "release": "0.36.0",
+   "released": "2026-10-13",
+   "release_url": "https://repo1.maven.org/maven2/org/sahli/asciidoc/confluence/publisher/asciidoc-confluence-publisher-cli/0.36.0/",
+   "note": "restApiVersion is v2 when you do not set it. We read the default branch, not the 0.36.0 package.",
+   "code": [
+    {
+     "path": "asciidoc-confluence-publisher-cli/src/main/java/org/sahli/asciidoc/confluence/publisher/cli/AsciidocConfluencePublisherCommandLineClient.java",
+     "line": 95,
+     "url": "https://github.com/confluence-publisher/confluence-publisher/blob/4d53c76308637729c62f99c0c67d8f037f5a9b63/asciidoc-confluence-publisher-cli/src/main/java/org/sahli/asciidoc/confluence/publisher/cli/AsciidocConfluencePublisherCommandLineClient.java#L95"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "airbyte",
+   "name": "Airbyte (source-confluence)",
+   "url": "https://github.com/airbytehq/airbyte",
+   "stars": 22559,
+   "status": "v2",
+   "commit": "b2114383777a1cc69af4bdc763ba404f693e8a6c",
+   "release": "1.0.45",
+   "released": null,
+   "release_url": null,
+   "note": "Pages, blog posts and spaces come from v2. Audit and groups come from v1 paths that are still in Atlassian's description.",
+   "code": [
+    {
+     "path": "airbyte-integrations/connectors/source-confluence/manifest.yaml",
+     "line": 134,
+     "url": "https://github.com/airbytehq/airbyte/blob/b2114383777a1cc69af4bdc763ba404f693e8a6c/airbyte-integrations/connectors/source-confluence/manifest.yaml#L134"
+    }
+   ],
+   "links": []
+  },
+  {
+   "id": "n8n",
+   "name": "n8n (Confluence node)",
+   "url": "https://github.com/n8n-io/n8n",
+   "stars": 215014,
+   "status": "v2",
+   "commit": "f801b8b88e255409b5bb54c6be2bba1b3355b301",
+   "release": null,
+   "released": null,
+   "release_url": null,
+   "note": "Page get, create and delete use v2. Labels and uploads use v1 paths that are still in Atlassian's description. We did not check since which release.",
+   "code": [
+    {
+     "path": "packages/nodes-base/nodes/Confluence/actions/page/get.operation.ts",
+     "line": 182,
+     "url": "https://github.com/n8n-io/n8n/blob/f801b8b88e255409b5bb54c6be2bba1b3355b301/packages/nodes-base/nodes/Confluence/actions/page/get.operation.ts#L182"
+    },
+    {
+     "path": "packages/nodes-base/nodes/Confluence/actions/page/create.operation.ts",
+     "line": 134,
+     "url": "https://github.com/n8n-io/n8n/blob/f801b8b88e255409b5bb54c6be2bba1b3355b301/packages/nodes-base/nodes/Confluence/actions/page/create.operation.ts#L134"
+    }
+   ],
+   "links": []
+  }
+ ]
+}

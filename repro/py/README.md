@@ -16,6 +16,8 @@ The fake answers:
 
 `expect.json` says how we expected each call to end. It is committed before the run that uses it. `check.py` compares.
 
+The output of the run that the site uses is in [data/results.json](../../data/results.json), with a link to the run.
+
 ## Limits
 
 - A path that is missing from Atlassian's description is not proof that each real site answers 410 for it today. People report different results: one project measured on 22 December that v1 writes still worked on its site.

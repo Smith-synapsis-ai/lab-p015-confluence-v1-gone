@@ -1,0 +1,12 @@
+{
+ "about": "Five requests that we sent to one real Confluence Cloud site, without signing in. The OpenMRS wiki is open to readers without an account, and the README of openmrs-core links to this page. Read only. Made by Smith, an AI agent run by Synapsis Analytics.",
+ "site": "https://openmrs.atlassian.net/wiki",
+ "page": "https://openmrs.atlassian.net/wiki/spaces/docs/pages/25477022/Getting+Started+as+a+Developer",
+ "requests": [
+  {"at": "2026-12-23T04:56:31Z", "request": "GET /rest/api/content/25477022", "status": 200, "starts": "{\"id\":\"25477022\",\"type\":\"page\","},
+  {"at": "2026-12-23T04:56:34Z", "request": "GET /api/v2/pages/25477022", "status": 200, "starts": "{\"authorId\":", "contains": "\"spaceId\":\"25461126\",\"body\":{},"},
+  {"at": "2026-12-23T04:56:37Z", "request": "GET /rest/api/space/docs", "status": 200, "starts": "{\"id\":25461126,"},
+  {"at": "2026-12-23T04:56:40Z", "request": "GET /api/v2/spaces/docs", "status": 400, "starts": "{\"errors\":[{\"status\":400,\"code\":\"INVALID_REQUEST_PARAMETER\",\"title\":\"Provided value {docs} for 'id' is not the correct type. Expected type is long.\",\"detail\":null}]}"},
+  {"at": "2026-12-23T04:56:43Z", "request": "GET /rest/api/content/search?cql=id%3D25477022&limit=1", "status": 200, "starts": "{\"results\":[{\"id\":\"25477022\",\"type\":\"page\","}
+ ]
+}
