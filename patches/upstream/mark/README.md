@@ -18,6 +18,7 @@ the Confluence API returned unexpected status: 410 Gone for https://<site>.atlas
 
 - A Cloud site on its own domain name is not recognised as Cloud. Use the `api.atlassian.com` base URL there.
 - Two things still call v1 paths that Atlassian's v1 description no longer lists: setting page properties from a document or a properties file, and exporting a whole space.
+- `--minor-edit` may have no effect through v2: Atlassian's v2 description of a page update has no field for it. mark sends the field anyway, as it already does with the `api.atlassian.com` base URL. We could not check this on a real site.
 - Uploading attachments, adding labels, moving, copying and archiving pages, searching and page restrictions stay on v1. Atlassian's v1 description still lists those.
 
 ## Try it
