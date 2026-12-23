@@ -28,6 +28,7 @@ ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
 PUBLISHED = CHANGED = "2026-12-23"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
+RECHECKED = "2026-12-23T06:03:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -46,6 +47,9 @@ PY_PR = "https://github.com/atlassian-api/atlassian-python-api/pull/1805"
 # Atlassian staff in the notice thread
 Q_NOV = "On Monday, March 31, 2025 all Confluence v1 APIs currently marked as deprecated will be removed from service."
 Q_MAR = "have decided to extend the deprecation until April 30, 2025"
+# a developer in the same thread, 23 Dec 2026 01:49 UTC (post 40)
+Q_DEC = "turning it off today and breaking prod jobs"
+POST40 = NOTICE + "/40"
 
 STATUS = {"fixed": ("Fixed", "good"), "merged": ("Fix merged, not released", "warn"), "open": ("Not fixed yet", "bad"), "affected": ("Calls v1", "warn"), "v2": ("Uses v2", "good")}
 ENDS = {      # how a call ended in the run: label, colour
@@ -126,6 +130,7 @@ def limits(up: str) -> str:
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
 <li>The Python results come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: the three open fix pull requests of mcp-atlassian, the Onyx fix and the {link(PY_PR, "atlassian-python-api fix")} were still not in a release, mark had no fix yet, and Atlassian's changelog had no newer entry than 16 December.</li>
 </ul></section>"""
 
 
@@ -234,6 +239,7 @@ def home_page(data) -> str:
 <li><strong>Before that:</strong> the same text came up on other routes. An {link(data["endpoints"]["reports"]["mcp1598"]["url"], "August 2026 report")} saw it for OAuth calls through <code>api.atlassian.com</code>, and says that API tokens are not affected. That part is now out of date. A {link(FORGE, "Forge app")} got it in November 2025, and {link(ROBOHELP, "Adobe RoboHelp")} in September 2025.</li>
 <li><strong>What Atlassian said:</strong> in November 2024, “{Q_NOV}” In March 2025 it wrote that they “{Q_MAR}”. On 1 April 2025 it moved the date for the children and descendants calls to 30 September 2025 ({link(NOTICE, "notice and later posts")}).</li>
 <li><strong>What Atlassian did not say:</strong> we found nothing about this December switch-off in its {link(CHANGELOG, "changelog")} on {day(CHECKED)}. The entry of 15 December 2026 is about other calls (content restrictions, which end on 15 June 2027).</li>
+<li><strong>23 December, 01:49 UTC:</strong> a developer wrote in Atlassian's notice thread about “{Q_DEC}” ({link(POST40, "post 40")}). At {RECHECKED[11:16]} UTC it was still the last post there, with no answer from Atlassian.</li>
 </ul>
 <p>So it looks like a switch-off in steps: first many calls through <code>api.atlassian.com</code>, then calls to the site addresses. One report does not fit: on 22 December, scoped API tokens, which onyx sends through <code>api.atlassian.com</code>, still got 200 from v1 ({link(data["endpoints"]["reports"]["onyx20283"]["url"], "onyx 20283")}). That is our reading of dated reports, not something that Atlassian has published.</p>
 <h2 id="affected">Are you affected?</h2>

@@ -229,3 +229,14 @@ def test_next_link_goes_after_the_site_not_after_wiki():
     # Blind check R0028: `_links.next` already starts with /wiki, so a reader must not end up with /wiki/wiki.
     src = (ROOT / "tools" / "build_site.py").read_text(encoding="utf-8")
     assert src.count("not after <code>…/wiki</code>") == 2
+
+
+def test_the_later_look_is_dated_and_quoted(site):
+    """R0029: the second look says when it happened, quotes the forum post word for word and links the post itself."""
+    pages, _ = site
+    home = shown(pages[""])
+    assert b.RECHECKED > b.CHECKED
+    assert f"“{b.Q_DEC}”" in home and "At 06:03 UTC it was still the last post there" in home
+    assert b.POST40.endswith("/79687/40") and b.POST40 in pages[""]
+    for text in pages.values():
+        assert "Looked again at 06:03 UTC on 23 December 2026" in shown(text)
