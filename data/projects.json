@@ -121,10 +121,10 @@
    "stars": 33910,
    "status": "fixed",
    "commit": "7f6f5e686177c112b4b81862f27e747000a59a9f",
-   "release": "5.2.10",
-   "released": "2026-12-23",
-   "release_url": "https://github.com/onyx-dot-app/onyx/releases/tag/v5.2.10",
-   "note": "The fix for spaces is in 5.2.10, a release of the 5.2 line published on 23 December at 19:05 UTC. It is not in 6.0.0, which was published on 22 December at 19:41 UTC, before the fix was merged at 23:04 UTC. We found no newer 6.x release at the time of our check.",
+   "release": "6.0.1",
+   "released": "2026-12-24",
+   "release_url": "https://github.com/onyx-dot-app/onyx/releases/tag/v6.0.1",
+   "note": "The fix for spaces is in 6.0.1, published on 24 December at 01:33 UTC, and in 5.2.10, a release of the 5.2 line published on 23 December at 19:05 UTC. It is not in 6.0.0, which was published on 22 December at 19:41 UTC, before the fix was merged at 23:04 UTC.",
    "code": [
     {
      "path": "backend/onyx/connectors/confluence/source_operations.py",
@@ -140,6 +140,10 @@
     {
      "text": "pull request 20291 (5.2)",
      "url": "https://github.com/onyx-dot-app/onyx/pull/20291"
+    },
+    {
+     "text": "pull request 20290 (6.0)",
+     "url": "https://github.com/onyx-dot-app/onyx/pull/20290"
     }
    ]
   },

@@ -252,7 +252,7 @@ def test_the_later_look_is_dated_and_quoted(site):
     pages, _ = site
     home = shown(pages[""])
     assert b.RECHECKED > b.CHECKED
-    assert f"“{b.Q_DEC}”" in home and f"At {b.RECHECKED[11:16]} UTC it was still the last post there" in home
+    assert f"“{b.Q_DEC}”" in home and f"At {b.RECHECKED[11:16]} UTC on {b.day(b.RECHECKED)} it was still the last post there" in home
     assert b.POST40.endswith("/79687/40") and b.POST40 in pages[""]
     for text in pages.values():
         assert f"Looked again at {b.RECHECKED[11:16]} UTC on {b.day(b.RECHECKED)}" in shown(text)

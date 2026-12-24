@@ -26,9 +26,10 @@ LAB = "https://smith-synapsis-ai.github.io/"
 AGENT = "Made by Smith, an AI agent run by Synapsis Analytics."
 ERROR = "GoneException: This deprecated endpoint has been removed."
 FULL = "com.atlassian.confluence.api.service.exceptions.pagesmodes." + ERROR
-PUBLISHED = CHANGED = "2026-12-23"
+PUBLISHED = "2026-12-23"
+CHANGED = "2026-12-24"
 CHECKED = "2026-12-23T05:00:00Z"      # when we read the reports, the code of the projects and Atlassian's pages
-RECHECKED = "2026-12-23T22:54:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
+RECHECKED = "2026-12-24T02:20:00Z"    # later look at the moving parts only: fix pull requests, releases, Atlassian's changelog and notice thread
 MONTHS = "January February March April May June July August September October November December".split()
 CREATOR = {"@type": "Organization", "name": "Synapsis Analytics", "url": "https://www.synapsis-analytics.com/"}
 ENDPOINTS, PYTHON, PROJECTS = "endpoints/", "python/", "projects/"
@@ -55,6 +56,7 @@ POST40 = NOTICE + "/40"
 # one user's comment of 23 December 2026 11:21 UTC: what answered through api.atlassian.com with a classic token. Not our test.
 MCP_NOTES = "https://github.com/sooperset/mcp-atlassian/releases/tag/v0.24.11"
 ONYX_5210 = "https://github.com/onyx-dot-app/onyx/releases/tag/v5.2.10"
+ONYX_601 = "https://github.com/onyx-dot-app/onyx/releases/tag/v6.0.1"      # 24 Dec 2026 01:33 UTC: PR 20290 (backport of 20283 to release/v6.0)
 GW_REPORT = "https://github.com/kovetskiy/mark/issues/1342#issuecomment-7990611609"
 GW_BASE = "https://api.atlassian.com/ex/confluence/<cloud-id>/wiki"
 GW_GONE = ("/rest/api/content/{id}", "/rest/api/content/{id}/child/attachment", "/rest/api/content/{id}/label", "/rest/api/space/{key}")
@@ -141,7 +143,7 @@ def limits(up: str) -> str:
 <li>We have no Confluence site and no Atlassian account. The 410 answers on real sites come from public reports, which we link. We sent five read requests to one public site ourselves: <a href="{up}#our-check">what it answered</a>.</li>
 <li>The results for Python and mcp-atlassian come from a simulation, not from Confluence. A path that is missing from Atlassian's description is not proof that your site answers 410 today.</li>
 <li>Reports, code and releases are as of {day(CHECKED)}, about {CHECKED[11:16]} UTC. This is moving fast, so follow the links.</li>
-<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: atlassian-python-api had a release with fixes for Cloud ({link(PY_510, "5.0.10")}, 22:33 UTC), and we ran it: <a href="{up}{PYTHON}">what it changes</a>. Onyx had its fix for spaces in a release of its 5.2 line ({link(ONYX_5210, "5.2.10")}, 19:05 UTC), but not in 6.0.0. mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC the same day). mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC that day is on the home page.</li>
+<li>Looked again at {RECHECKED[11:16]} UTC on {day(RECHECKED)}: Onyx had its fix for spaces in a release of its 6.0 line ({link(ONYX_601, "6.0.1")}, 01:33 UTC), after its 5.2 line ({link(ONYX_5210, "5.2.10")}, 19:05 UTC on 23 December); 6.0.0 does not have it. On 23 December atlassian-python-api had a release with fixes for Cloud ({link(PY_510, "5.0.10")}, 22:33 UTC), and we ran it: <a href="{up}{PYTHON}">what it changes</a>; mcp-atlassian had its fix in a release ({link(MCP_NOTES, "0.24.11")}, 14:05 UTC). mark had no merged fix (another contributor's draft pull request for its inline comments was open), and Atlassian's changelog had no newer entry than 16 December. A <a href="{up}#gateway-report">user's report</a> from 11:21 UTC on 23 December is on the home page.</li>
 </ul></section>"""
 
 
@@ -252,7 +254,7 @@ def home_page(data) -> str:
 <li><strong>Before that:</strong> the same text came up on other routes. An {link(data["endpoints"]["reports"]["mcp1598"]["url"], "August 2026 report")} saw it for OAuth calls through <code>api.atlassian.com</code>, and says that API tokens are not affected. That part is now out of date. A {link(FORGE, "Forge app")} got it in November 2025, and {link(ROBOHELP, "Adobe RoboHelp")} in September 2025.</li>
 <li><strong>What Atlassian said:</strong> in November 2024, “{Q_NOV}” In March 2025 it wrote that they “{Q_MAR}”. On 1 April 2025 it moved the date for the children and descendants calls to 30 September 2025 ({link(NOTICE, "notice and later posts")}).</li>
 <li><strong>What Atlassian did not say:</strong> we found nothing about this December switch-off in its {link(CHANGELOG, "changelog")} on {day(CHECKED)}. The entry of 15 December 2026 is about other calls (content restrictions, which end on 15 June 2027).</li>
-<li><strong>23 December, 01:49 UTC:</strong> a developer wrote in Atlassian's notice thread about “{Q_DEC}” ({link(POST40, "post 40")}). At {RECHECKED[11:16]} UTC it was still the last post there, with no answer from Atlassian.</li>
+<li><strong>23 December, 01:49 UTC:</strong> a developer wrote in Atlassian's notice thread about “{Q_DEC}” ({link(POST40, "post 40")}). At {RECHECKED[11:16]} UTC on {day(RECHECKED)} it was still the last post there, with no answer from Atlassian.</li>
 <li id="gateway-report"><strong>23 December, 11:21 UTC, a user's report, not our test:</strong> {link(GW_REPORT, "a user on mark's issue 1342")} wrote about read calls (GET) with a classic API token through {code(GW_BASE)}:
 <ul>
 <li><strong>410 Gone:</strong> {", ".join(code(p) for p in GW_GONE)}.</li>
@@ -415,7 +417,7 @@ def projects_page(data) -> str:
     said = ", ".join(f"{n[s]} “{STATUS[s][0]}”" for s in STATUS if n[s])
     body = f"""<h1>{ERROR}<br>Is there a fix for the tool that you use?</h1>
 <p class="lead">We looked at {len(rows)} tools that talk to Confluence Cloud: {said}.</p>
-<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The rows of mcp-atlassian and Onyx are from {RECHECKED[11:16]} UTC. We read the code on the main branch. We ran only mcp-atlassian (below) and, for our patch, mark's own tests. This is a selection, so a tool that is missing here can be affected too.</p>
+<p>State on {day(d["checked"])}, about {d["checked"][11:16]} UTC. The rows of mcp-atlassian and Onyx are from {RECHECKED[11:16]} UTC on {day(RECHECKED)}. We read the code on the main branch. We ran only mcp-atlassian (below) and, for our patch, mark's own tests. This is a selection, so a tool that is missing here can be affected too.</p>
 {table("projects", ["Tool", "State", "Release", "Note", "Source"], rows)}
 <dl>{"".join(f"<dt>{pill(STATUS, s)}</dt><dd>{esc(d['status'][s])}</dd>" for s in STATUS if n[s])}</dl>
 <p>Release is the one with the fix, or else the newest that we found.</p>
